@@ -26,6 +26,7 @@ export type IconName =
   | 'check'
   | 'alert'
   | 'info'
+  | 'help'
   | 'external-link'
   | 'filter'
   | 'refresh'
@@ -47,6 +48,7 @@ export type IconName =
   | 'x-circle'
   | 'edit'
   | 'trash'
+  | 'lock'
   | 'wrench'
   | 'box'
   | 'layers'
@@ -282,6 +284,14 @@ export const AppIcon: React.FC<AppIconProps> = ({ name, className = 'w-5 h-5', s
           <line x1="12" y1="8" x2="12.01" y2="8" />
         </svg>
       );
+    case 'help':
+      return (
+        <svg {...commonProps}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      );
     case 'external-link':
       return (
         <svg {...commonProps}>
@@ -343,6 +353,13 @@ export const AppIcon: React.FC<AppIconProps> = ({ name, className = 'w-5 h-5', s
       return (
         <svg {...commonProps}>
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      );
+    case 'lock':
+      return (
+        <svg {...commonProps}>
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
       );
     case 'truck':

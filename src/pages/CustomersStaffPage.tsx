@@ -1479,7 +1479,7 @@ export const CustomersStaffPage: React.FC = () => {
                     value={stfForm.email || ''}
                     onChange={(e) => setStfForm({ ...stfForm, email: e.target.value })}
                     className="w-full px-3 py-2 text-sm bg-slate-50 border border-border rounded-lg text-navy focus:outline-none focus:ring-2 focus:ring-orange/20 focus:border-orange"
-                    placeholder="name@veltrax.in"
+                    placeholder="name@vexivon.in"
                   />
                 </div>
 

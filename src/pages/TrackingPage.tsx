@@ -325,7 +325,7 @@ export const TrackingPage: React.FC = () => {
                       {shipment.vesselOrFlight || shipment.carrier}
                     </div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                      {shipment.assignedDriver?.vehiclePlate || shipment.carrier || 'VELTRAX Fleet'}
+                      {shipment.assignedDriver?.vehiclePlate || shipment.carrier || 'VEXIVON Fleet'}
                     </div>
                   </div>
                   <button
@@ -494,8 +494,8 @@ export const TrackingPage: React.FC = () => {
                   {lang === 'hi' ? 'डेमो सूचना:' : 'Simulation Demonstration Notice:'}
                 </strong>
                 {lang === 'hi'
-                  ? 'यह ट्रैकिंग पोर्टल वेल्ट्रैक्स एलएमएस के रीयल-टाइम जीपीएस और टेलीमैटिक्स सिस्टम का लाइव फ्रंटएंड प्रदर्शन है। सभी गतिविधियां, समय और चेकपॉइंट मॉक डेटा पर आधारित हैं।'
-                  : 'This tracking page demonstrates real-time consignment telematics, dynamic delay revisions, and OTP security workflows for VELTRAX LMS using browser state.'}
+                  ? 'यह ट्रैकिंग पोर्टल वेक्सीवॉन एलएमएस के रीयल-टाइम जीपीएस और टेलीमैटिक्स सिस्टम का लाइव फ्रंटएंड प्रदर्शन है। सभी गतिविधियां, समय और चेकपॉइंट मॉक डेटा पर आधारित हैं।'
+                  : 'This tracking page demonstrates real-time consignment telematics, dynamic delay revisions, and OTP security workflows for VEXIVON LMS using browser state.'}
               </div>
             </div>
 

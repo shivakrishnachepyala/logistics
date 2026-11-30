@@ -472,7 +472,7 @@ export const LiveTrackingPage: React.FC = () => {
 
             {/* Radar Canvas Watermark */}
             <div className="absolute bottom-2 left-3 text-[10px] text-slate-400 font-mono pointer-events-none">
-              VELTRAX GIS Corridor Engine v2.4 • Dynamic Vector Projection
+              VEXIVON GIS Corridor Engine v2.4 • Dynamic Vector Projection
             </div>
           </div>
         </div>

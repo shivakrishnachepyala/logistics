@@ -3,8 +3,8 @@ export type Language = 'en' | 'hi';
 export const translations: Record<Language, Record<string, string>> = {
   en: {
     // Brand & Header
-    'app.name': 'VELTRAX',
-    'app.tagline': 'MOVING BEYOND MILES.',
+    'app.name': 'VEXIVON',
+    'app.tagline': 'INTELLIGENT LOGISTICS. TRUSTED MOVEMENT.',
     'app.status': 'SERVICE STATUS: ALL DELIVERY CENTRES OPEN & OPERATIONAL',
     'app.corridors': 'MAIN ROUTES: DELHI ⇄ JAIPUR • SURAT ⇄ MUMBAI • CHENNAI ⇄ BENGALURU',
     'app.supportLine': 'HELP LINE: +91 98765 43210 (8 AM - 9 PM) • WHATSAPP: +91 6303766064',
@@ -181,8 +181,8 @@ export const translations: Record<Language, Record<string, string>> = {
   },
   hi: {
     // Brand & Header
-    'app.name': 'VELTRAX',
-    'app.tagline': 'मीलों से आगे — MOVING BEYOND MILES.',
+    'app.name': 'VEXIVON',
+    'app.tagline': 'बुद्धिमान लॉजिस्टिक्स। भरोसेमंद गति। (Intelligent Logistics. Trusted Movement.)',
     'app.status': 'सेवा स्थिति: हमारे सभी पार्सल सेंटर खुले और चालू हैं',
     'app.corridors': 'मुख्य मार्ग: दिल्ली ⇄ जयपुर • सूरत ⇄ मुंबई • चेन्नई ⇄ बेंगलुरु',
     'app.supportLine': 'मदद के लिए फोन: +91 98765 43210 (सुबह 8 - रात 9) • व्हाट्सएप: +91 6303766064',

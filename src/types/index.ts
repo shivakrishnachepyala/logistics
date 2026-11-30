@@ -223,6 +223,8 @@ export interface Shipment {
   transportAssignment?: TransportAssignment;
   customerId?: string; // Optional: Link to authenticated customer account (e.g. CUST-001)
   bookingId?: string; // Optional: Customer self-service booking identifier (e.g. BKG-2026-8829)
+  protection?: import('./trust').ShipmentProtection;
+  trustEligibility?: import('./trust').EligibilityResult;
 }
 
 export type TransportMode = 'road' | 'rail' | 'air' | 'sea';
@@ -287,7 +289,10 @@ export interface TransportAssignment {
   railDetails?: RailAssignmentDetails;
   airDetails?: AirAssignmentDetails;
   seaDetails?: SeaAssignmentDetails;
+  eligibilityResult?: import('./trust').EligibilityResult;
 }
 
 export * from './assets';
 export * from './commercial';
+export * from './trust';
+export * from './faq';

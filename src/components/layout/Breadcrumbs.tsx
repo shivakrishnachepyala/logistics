@@ -55,7 +55,7 @@ export const Breadcrumbs: React.FC = () => {
   }
 
   return (
-    <nav className="flex items-center text-xs font-medium text-slate-500 dark:text-slate-400 mb-2 gap-1.5" aria-label="Breadcrumb">
+    <nav className="flex items-center flex-wrap text-xs font-medium text-slate-500 dark:text-slate-400 mb-2 gap-1.5 min-w-0" aria-label="Breadcrumb">
       <Link
         to="/manager/dashboard"
         className="hover:text-slate-900 dark:hover:text-white transition-colors flex items-center gap-1 text-slate-500 dark:text-slate-400"

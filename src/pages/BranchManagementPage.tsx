@@ -615,7 +615,7 @@ export const BranchManagementPage: React.FC = () => {
                     value={form.email || ''}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     className="w-full px-3 py-2 text-sm bg-slate-50 border border-border rounded-lg text-navy focus:outline-none focus:ring-2 focus:ring-orange/20 focus:border-orange"
-                    placeholder="blr.hub@veltrax.in"
+                    placeholder="blr.hub@vexivon.in"
                   />
                 </div>
 

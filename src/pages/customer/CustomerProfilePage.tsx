@@ -209,7 +209,7 @@ export const CustomerProfilePage: React.FC = () => {
             Appearance & Theme Mode
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Choose whether VELTRAX appears in light mode, dark mode, or automatically syncs with your operating system preference.
+            Choose whether VEXIVON appears in light mode, dark mode, or automatically syncs with your operating system preference.
           </p>
         </div>
         <ThemeToggle variant="cards" />

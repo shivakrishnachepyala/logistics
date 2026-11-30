@@ -271,7 +271,7 @@ export const ShipmentCardDetailModal: React.FC<ShipmentCardDetailModalProps> = (
                     {registrationPlate}
                   </span>
                   <span className="bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 font-semibold text-[11px] px-2.5 py-0.5 rounded-md">
-                    {shipment.carrier || 'VELTRAX Fleet Express'}
+                    {shipment.carrier || 'VEXIVON Fleet Express'}
                   </span>
                   <span className="bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-semibold text-[11px] px-2.5 py-0.5 rounded-md">
                     GPS Active
@@ -328,7 +328,7 @@ export const ShipmentCardDetailModal: React.FC<ShipmentCardDetailModalProps> = (
                     {lang === 'hi' ? 'फ्लीट ऑपरेटर' : 'Fleet Operator Name'}
                   </div>
                   <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                    {shipment.carrier || 'VELTRAX Integrated Logistics'}
+                    {shipment.carrier || 'VEXIVON Integrated Logistics'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                     Certified Goods Transport Agency
@@ -494,7 +494,7 @@ export const ShipmentCardDetailModal: React.FC<ShipmentCardDetailModalProps> = (
                   </div>
                   <div className="text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
                     {shipment.deliveryPromise?.description ||
-                      'Historical on-time probability calculated from VELTRAX corridor telemetry, historical vehicle transit times, automated hub sorting, and regional weather factors.'}
+                      'Historical on-time probability calculated from VEXIVON corridor telemetry, historical vehicle transit times, automated hub sorting, and regional weather factors.'}
                   </div>
                 </div>
 
@@ -528,7 +528,7 @@ export const ShipmentCardDetailModal: React.FC<ShipmentCardDetailModalProps> = (
         <div className="px-6 py-3.5 border-t border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 flex items-center justify-between">
           <div className="text-[10px] text-slate-400 dark:text-slate-400 font-mono flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-            <span>VELTRAX Verified Consignment Data</span>
+            <span>VEXIVON Verified Consignment Data</span>
           </div>
 
           <button

@@ -1,70 +1,63 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { AppIcon } from '../components/common/AppIcon';
 import { useEnterprise, type BranchId } from '../context/EnterpriseContext';
 import { getBranches } from '../data/mockCommercial';
+import { setManagerSession, authenticateManagerCredentials } from '../utils/managerAuth';
 
 export const ManagerLoginPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const redirectParam = searchParams.get('redirect');
+  const redirectUrl = redirectParam ? decodeURIComponent(redirectParam) : '/manager/dashboard';
+  const isFaqDestination = redirectUrl.includes('/manager/help/manage') || redirectUrl.includes('/help/manage');
+
   const { setBranch, setRole } = useEnterprise();
   const [branches] = useState(() => getBranches());
 
   // Form State
-  const [email, setEmail] = useState<string>('admin@veltrax.in');
-  const [password, setPassword] = useState<string>('veltrax2026');
+  const [email, setEmail] = useState<string>('admin@vexivon.in');
+  const [password, setPassword] = useState<string>('vexivon2026');
   const [selectedBranch, setSelectedBranch] = useState<string>('DEL-CENTRAL');
   const [rememberMe, setRememberMe] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setIsSubmitting(true);
 
     setTimeout(() => {
-      // Store simulated auth session
-      const authSession = {
-        isAuthenticated: true,
-        email,
-        role: email.includes('dispatcher') ? 'Dispatcher' : email.includes('supervisor') ? 'Warehouse Supervisor' : 'System Administrator',
-        branch: selectedBranch,
-        loginTime: new Date().toISOString(),
-        isSimulated: true,
-      };
-
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('veltrax_manager_auth', JSON.stringify(authSession));
-        localStorage.setItem('freightline_manager_auth', JSON.stringify(authSession));
+      const res = authenticateManagerCredentials(email, password, selectedBranch);
+      if (!res.success || !res.session) {
+        setError(res.error || 'Authentication failed. Please verify credentials.');
+        setIsSubmitting(false);
+        return;
       }
 
+      setManagerSession(res.session);
       setBranch(selectedBranch as BranchId);
-      setRole(email.includes('dispatcher') ? 'dispatcher' : 'admin');
+      setRole(res.session.role.toLowerCase().includes('dispatcher') ? 'dispatcher' : 'admin');
       setIsSubmitting(false);
-      navigate('/manager/dashboard');
+      navigate(redirectUrl);
     }, 400);
   };
 
   const applyDemoPreset = (presetEmail: string, presetBranch: string, presetRole: 'admin' | 'dispatcher') => {
+    setError(null);
     setEmail(presetEmail);
-    setPassword('veltrax2026');
+    setPassword('vexivon2026');
     setSelectedBranch(presetBranch);
 
-    const authSession = {
-      isAuthenticated: true,
-      email: presetEmail,
-      role: presetRole === 'dispatcher' ? 'Regional Dispatcher' : 'System Administrator',
-      branch: presetBranch,
-      loginTime: new Date().toISOString(),
-      isSimulated: true,
-    };
-
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('veltrax_manager_auth', JSON.stringify(authSession));
-      localStorage.setItem('freightline_manager_auth', JSON.stringify(authSession));
+    const res = authenticateManagerCredentials(presetEmail, 'vexivon2026', presetBranch);
+    if (res.success && res.session) {
+      setManagerSession(res.session);
+      setBranch(presetBranch as BranchId);
+      setRole(presetRole);
+      navigate(redirectUrl);
     }
-
-    setBranch(presetBranch as BranchId);
-    setRole(presetRole);
-    navigate('/manager/dashboard');
   };
 
   return (
@@ -95,13 +88,28 @@ export const ManagerLoginPage: React.FC = () => {
             V
           </div>
           <h1 className="text-2xl font-black tracking-tight text-white flex items-center justify-center gap-2">
-            VELTRAX
+            VEXIVON
             <span className="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>
           </h1>
           <p className="mt-1 text-xs font-medium uppercase tracking-widest text-slate-400">
             Logistics Management System • Operations Console
           </p>
         </div>
+
+        {/* Destination Context Notice */}
+        {isFaqDestination && (
+          <div className="mb-4 p-3.5 bg-orange-500/15 border border-orange-500/40 rounded-xl text-orange-200 text-xs leading-relaxed flex items-start gap-2.5 shadow-lg animate-in fade-in duration-200">
+            <span className="p-1 rounded bg-orange-500/30 text-orange-400 shrink-0 mt-0.5">
+              <AppIcon name="shield" size={15} />
+            </span>
+            <div>
+              <strong className="font-semibold block text-white text-xs">
+                Administrative Authentication Required
+              </strong>
+              Managing and publishing Help Center & FAQ knowledge base articles requires verified Operations Administrator credentials. Sign in below to proceed to FAQ Content Management.
+            </div>
+          </div>
+        )}
 
         {/* Academic Simulation Banner */}
         <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 text-xs leading-relaxed flex items-start gap-2.5">
@@ -111,12 +119,22 @@ export const ManagerLoginPage: React.FC = () => {
           <div>
             <strong className="font-semibold block text-amber-200">Academic Demo Simulation</strong>
             This is an offline frontend demonstration. Authentication is simulated client-side using localStorage.
-            No real credentials are required or transmitted.
+            Default access key is <code className="bg-amber-500/20 px-1 py-0.5 rounded font-mono text-amber-100">vexivon2026</code>.
           </div>
         </div>
 
         {/* Login Form Card */}
         <div className="bg-slate-800/80 backdrop-blur-md border border-slate-700/80 py-8 px-6 shadow-2xl rounded-2xl sm:px-10">
+          {/* Error Banner */}
+          {error && (
+            <div className="mb-5 p-3 bg-rose-500/15 border border-rose-500/40 rounded-xl text-rose-200 text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
+              <span className="p-0.5 rounded bg-rose-500/30 text-rose-300 shrink-0 mt-0.5">
+                <AppIcon name="alert" size={14} />
+              </span>
+              <span className="flex-1 font-medium">{error}</span>
+            </div>
+          )}
+
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
@@ -128,7 +146,7 @@ export const ManagerLoginPage: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@veltrax.in"
+                  placeholder="name@vexivon.in"
                   className="w-full pl-9 pr-3 py-2.5 bg-slate-900/90 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent font-medium"
                 />
                 <span className="absolute left-3 top-3 text-slate-500 pointer-events-none">
@@ -213,28 +231,30 @@ export const ManagerLoginPage: React.FC = () => {
             <div className="space-y-2">
               <button
                 type="button"
-                onClick={() => applyDemoPreset('admin@veltrax.in', 'DEL-CENTRAL', 'admin')}
+                onClick={() => applyDemoPreset('admin@vexivon.in', 'DEL-CENTRAL', 'admin')}
                 className="w-full flex items-center justify-between px-3 py-2 bg-slate-900/60 hover:bg-slate-900 border border-slate-700/60 hover:border-slate-600 rounded-lg text-left transition-colors text-xs text-slate-300 group"
               >
                 <div>
-                  <div className="font-semibold text-white group-hover:text-orange-400 transition-colors">
-                    Operations Administrator
+                  <div className="font-semibold text-white group-hover:text-orange-400 transition-colors flex items-center gap-1.5">
+                    <span>Operations Administrator</span>
+                    <span className="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.2 rounded font-mono font-medium">FAQ Admin</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-mono">admin@veltrax.in • National Scope</div>
+                  <div className="text-[10px] text-slate-500 font-mono">admin@vexivon.in • Full System Scope</div>
                 </div>
                 <span className="text-xs text-orange-400 font-medium">1-Click Launch →</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => applyDemoPreset('dispatcher@veltrax.in', 'MH-MUMBAI', 'dispatcher')}
+                onClick={() => applyDemoPreset('dispatcher@vexivon.in', 'MH-MUMBAI', 'dispatcher')}
                 className="w-full flex items-center justify-between px-3 py-2 bg-slate-900/60 hover:bg-slate-900 border border-slate-700/60 hover:border-slate-600 rounded-lg text-left transition-colors text-xs text-slate-300 group"
               >
                 <div>
-                  <div className="font-semibold text-white group-hover:text-orange-400 transition-colors">
-                    Regional Dispatch Controller
+                  <div className="font-semibold text-white group-hover:text-orange-400 transition-colors flex items-center gap-1.5">
+                    <span>Regional Dispatch Controller</span>
+                    <span className="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.2 rounded font-mono font-medium">Non-Admin</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-mono">dispatcher@veltrax.in • Mumbai Hub</div>
+                  <div className="text-[10px] text-slate-500 font-mono">dispatcher@vexivon.in • Hub Scope Only</div>
                 </div>
                 <span className="text-xs text-orange-400 font-medium">1-Click Launch →</span>
               </button>
@@ -244,7 +264,7 @@ export const ManagerLoginPage: React.FC = () => {
 
         {/* Footer info */}
         <div className="mt-6 text-center text-xs text-slate-500">
-          VELTRAX Enterprise LMS • Academic Showcase • Safe Local Simulation
+          VEXIVON Enterprise LMS • Academic Showcase • Safe Local Simulation
         </div>
       </div>
     </div>

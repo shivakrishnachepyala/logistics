@@ -432,7 +432,7 @@ export const SettingsPage: React.FC = () => {
           <div>
             <h2 className="text-base font-bold text-navy">Interface Styling & Density</h2>
             <p className="text-xs text-secondary mt-0.5">
-              Visual configuration of the VELTRAX SaaS enterprise workspace.
+              Visual configuration of the VEXIVON SaaS enterprise workspace.
             </p>
           </div>
 
@@ -441,7 +441,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <label className="block text-xs font-semibold text-secondary mb-1">Color Theme & Appearance</label>
               <p className="text-[11px] text-secondary">
-                Select your preferred appearance mode. Changes take effect across all VELTRAX portals immediately.
+                Select your preferred appearance mode. Changes take effect across all VEXIVON portals immediately.
               </p>
             </div>
             <ThemeToggle variant="cards" />
@@ -686,7 +686,7 @@ export const SettingsPage: React.FC = () => {
                 <span>Zero External Backend Dependency</span>
               </div>
               <p className="text-blue-800">
-                VELTRAX is running in client-side reactive simulation mode. Changes you make in any module
+                VEXIVON is running in client-side reactive simulation mode. Changes you make in any module
                 are instantly persisted to your web browser and broadcast across tabs via custom window storage events.
                 Resetting the sample data restores all initial mock consignments, clients, invoices, and vehicle assets.
               </p>

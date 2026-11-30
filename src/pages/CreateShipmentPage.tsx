@@ -8,6 +8,9 @@ import { PriceBreakdown } from '../components/common/PriceBreakdown';
 import { calculatePriceBreakdown } from '../services/pricingService';
 import { useTranslation, InfoTooltip } from '../context/LanguageContext';
 import { formatCurrency, lookupPinCode, INDIAN_STATES, getHubCodeForCity } from '../utils/indiaHelpers';
+import type { ProtectionTier, ShipmentProtection } from '../types/trust';
+import { saveShipmentProtection } from '../data/mockTrust';
+import { TrustBadge } from '../components/trust/TrustBadge';
 
 export const CreateShipmentPage: React.FC = () => {
   const navigate = useNavigate();
@@ -56,6 +59,7 @@ export const CreateShipmentPage: React.FC = () => {
     declaredValueInr: 65000,
     hazardous: false,
     temperatureControlled: false,
+    protectionTier: 'vexivon_all_risk_cargo_shield' as ProtectionTier | 'none',
     sealNumber: `SEAL-FLX-${Math.floor(10000 + Math.random() * 90000)}`,
 
     // Step 4: Speed & Payment
@@ -190,7 +194,7 @@ export const CreateShipmentPage: React.FC = () => {
       progressPercent: 5,
       eta: '2026-10-21 16:00',
       dispatchedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
-      carrier: 'VELTRAX Express Cargo India',
+      carrier: 'VEXIVON Express Cargo India',
       vesselOrFlight: 'Tata 407 (Doorstep Collection Vehicle)',
       priorityLevel: formData.priorityLevel,
       customsStatus: 'pre_approved',
@@ -208,7 +212,7 @@ export const CreateShipmentPage: React.FC = () => {
         state: formData.senderState,
         country: 'India',
         postalCode: formData.senderPin,
-        contactEmail: formData.senderEmail || 'support@veltrax.in',
+        contactEmail: formData.senderEmail || 'support@vexivon.in',
         contactPhone: `+91 ${formData.senderMobile}`,
         taxIdOrEori: formData.senderGst,
       },
@@ -223,7 +227,7 @@ export const CreateShipmentPage: React.FC = () => {
         state: formData.receiverState,
         country: 'India',
         postalCode: formData.receiverPin,
-        contactEmail: formData.receiverEmail || 'support@veltrax.in',
+        contactEmail: formData.receiverEmail || 'support@vexivon.in',
         contactPhone: `+91 ${formData.receiverMobile}`,
         taxIdOrEori: formData.receiverGst,
       },
@@ -300,6 +304,33 @@ export const CreateShipmentPage: React.FC = () => {
         otpVerified: false,
       },
     };
+
+    let protectionRecord: ShipmentProtection | undefined = undefined;
+    if (formData.protectionTier !== 'none') {
+      protectionRecord = {
+        id: `PRT-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+        shipmentId: newId,
+        declaredValueInr: Number(formData.declaredValueInr) || 50000,
+        cargoCategory: formData.cargoType,
+        tier: formData.protectionTier as ProtectionTier,
+        tierName:
+          formData.protectionTier === 'high_value_express_secure'
+            ? 'High-Value Express Secure'
+            : formData.protectionTier === 'cold_chain_spoilage_guarantee'
+            ? 'Cold Chain Spoilage Guarantee'
+            : 'VEXIVON All-Risk Cargo Shield',
+        coverageAmountInr: Math.max(Number(formData.declaredValueInr) * 1.5, 500000),
+        protectionFeeInr: Math.max(Math.round(Number(formData.declaredValueInr) * 0.0025), 250),
+        provider: 'ICICI Lombard General Insurance Co.',
+        certificateNumber: `VEX-SHIELD-${newId.replace(/[^a-zA-Z0-9]/g, '')}`,
+        status: 'confirmed',
+        startDate: new Date().toISOString(),
+        endDate: new Date(Date.now() + 30 * 86400000).toISOString(),
+        deductibleInr: 2500,
+      };
+      saveShipmentProtection(protectionRecord);
+      newShipment.protection = protectionRecord;
+    }
 
     saveShipment(newShipment);
     navigate(isManagerRoute ? `/manager/shipment/${newId}` : `/track?id=${newId}`);
@@ -884,6 +915,112 @@ export const CreateShipmentPage: React.FC = () => {
                     <span>{lang === 'hi' ? 'ठंडा तापमान जरूरी है (दवाएं / फल)' : 'Keep Cold (Medicines / Fruits)'}</span>
                   </label>
                 </div>
+
+                {/* VEXIVON TRUST & FREIGHT PROTECTION PROGRAM SELECTOR */}
+                <div className="pt-4 border-t border-asphalt space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <IndustrialIcon name="shield" size={16} className="text-orange" />
+                        <label className="font-heading font-bold uppercase text-xs text-asphalt">
+                          {lang === 'hi' ? 'वेक्सीवॉन कार्गो सुरक्षा गारंटी' : 'VEXIVON FREIGHT PROTECTION PROGRAM'}
+                        </label>
+                        <TrustBadge type="protection_confirmed" size="sm" label="GUARANTEE AVAILABLE" />
+                      </div>
+                      <p className="font-body text-[11px] text-steel mt-0.5">
+                        {lang === 'hi'
+                          ? 'रास्ते में टूट-फूट, नुकसान या चोरी से पूर्ण वित्तीय सुरक्षा।'
+                          : 'Underwritten all-risk freight protection against transit damage, theft, and loss.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                      {
+                        id: 'vexivon_all_risk_cargo_shield',
+                        title: 'VEXIVON All-Risk Cargo Shield',
+                        badge: 'RECOMMENDED',
+                        coverage: 'Full declared value against damage, theft, overturn, fire',
+                        rate: '0.25% of declared value (min ₹250)',
+                        recommended: true,
+                      },
+                      {
+                        id: 'high_value_express_secure',
+                        title: 'High-Value Express Secure',
+                        badge: 'HIGH VALUE',
+                        coverage: 'Tamper-evident escort seal + priority secured corridor handling',
+                        rate: '0.50% of declared value (min ₹500)',
+                        recommended: false,
+                      },
+                      {
+                        id: 'cold_chain_spoilage_guarantee',
+                        title: 'Cold Chain Spoilage Guarantee',
+                        badge: 'PERISHABLE',
+                        coverage: 'Continuous data-logged temperature compliance + spoilage settlement',
+                        rate: '0.40% of declared value (min ₹400)',
+                        recommended: false,
+                      },
+                      {
+                        id: 'none',
+                        title: 'Standard Carrier Liability',
+                        badge: 'BASIC',
+                        coverage: 'Statutory limit only under Carriage by Road Act 2007 (₹10/kg)',
+                        rate: '₹0 (Included)',
+                        recommended: false,
+                      },
+                    ].map((opt) => {
+                      const isSelected = formData.protectionTier === opt.id;
+                      return (
+                        <div
+                          key={opt.id}
+                          onClick={() => setFormData({ ...formData, protectionTier: opt.id as any })}
+                          className={`p-3 border-[1.5px] cursor-pointer transition-all flex flex-col justify-between ${
+                            isSelected
+                              ? 'bg-orange/5 border-orange ring-1 ring-orange/30'
+                              : 'bg-paper border-steel-border hover:border-asphalt'
+                          }`}
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-heading font-bold text-xs uppercase text-asphalt">
+                                {opt.title}
+                              </span>
+                              <span
+                                className={`text-[9px] font-bold px-1.5 py-0.2 rounded uppercase ${
+                                  opt.recommended
+                                    ? 'bg-orange text-white'
+                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                                }`}
+                              >
+                                {opt.badge}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-steel font-body leading-tight">
+                              {opt.coverage}
+                            </div>
+                          </div>
+                          <div className="pt-2 border-t border-steel-border/50 text-[10px] font-mono text-asphalt flex justify-between items-center mt-2">
+                            <span className="text-steel">Rate: {opt.rate}</span>
+                            <span className="font-bold text-orange">{isSelected ? '✓ SELECTED' : 'SELECT'}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-between text-xs text-steel">
+                    <span>Questions on cargo policy coverage or claim limits?</span>
+                    <a
+                      href="/help?category=insurance_claims"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-bold text-orange hover:underline inline-flex items-center gap-1"
+                    >
+                      Read Freight Protection FAQs →
+                    </a>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -1010,7 +1147,7 @@ export const CreateShipmentPage: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-asphalt pb-4 mb-4 gap-4">
                     <div>
                       <div className="font-heading font-black text-2xl uppercase tracking-tight text-asphalt">
-                        VELTRAX PARCEL RECEIPT // पक्की बिल्टी
+                        VEXIVON PARCEL RECEIPT // पक्की बिल्टी
                       </div>
                       <div className="text-[11px] text-steel">
                         SAFE PARCEL CARRIAGE UNDER GOODS TRANSPORT RULES
@@ -1064,7 +1201,7 @@ export const CreateShipmentPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div>
                       <div className="text-[10px] text-steel uppercase font-heading font-bold">{lang === 'hi' ? 'सामान' : 'ITEMS'}</div>
                       <div className="font-bold text-asphalt mt-0.5">{formData.cargoType} ({formData.quantity} Units)</div>
@@ -1072,6 +1209,16 @@ export const CreateShipmentPage: React.FC = () => {
                     <div>
                       <div className="text-[10px] text-steel uppercase font-heading font-bold">{lang === 'hi' ? 'घोषित मूल्य' : 'DECLARED VALUE'}</div>
                       <div className="font-bold text-asphalt mt-0.5">{formatCurrency(formData.declaredValueInr)}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-steel uppercase font-heading font-bold">{lang === 'hi' ? 'कार्गो सुरक्षा' : 'PROTECTION TIER'}</div>
+                      <div className="font-bold text-emerald-600 mt-0.5 flex items-center gap-1">
+                        <TrustBadge
+                          type={formData.protectionTier !== 'none' ? 'protection_confirmed' : 'documents_compliant'}
+                          size="sm"
+                          label={formData.protectionTier !== 'none' ? 'SHIELD PROTECTED' : 'STANDARD'}
+                        />
+                      </div>
                     </div>
                     <div>
                       <div className="text-[10px] text-steel uppercase font-heading font-bold">{lang === 'hi' ? 'व्हाट्सएप अपडेट' : 'WHATSAPP'}</div>

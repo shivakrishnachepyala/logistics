@@ -319,7 +319,7 @@ export const ReceiverPortalPage: React.FC = () => {
           </a>
 
           <a
-            href="mailto:support@veltrax.in"
+            href="mailto:support@vexivon.in"
             className="p-3.5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
           >
             <div className="flex items-center gap-2.5">
@@ -328,7 +328,7 @@ export const ReceiverPortalPage: React.FC = () => {
               </div>
               <div>
                 <div className="font-semibold text-slate-900 dark:text-white">{lang === 'hi' ? 'हेल्प डेस्क सहायता' : 'Operations Help Desk'}</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">support@veltrax.in</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">support@vexivon.in</div>
               </div>
             </div>
             <span className="text-orange-600 dark:text-orange-400 font-semibold text-xs">Email ➔</span>

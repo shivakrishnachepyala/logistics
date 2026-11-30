@@ -9,6 +9,9 @@ import { IndustrialIcon } from '../../components/common/IndustrialIcon';
 import { Barcode } from '../../components/common/Barcode';
 import { calculatePriceBreakdown } from '../../services/pricingService';
 import { formatCurrency, lookupPinCode, INDIAN_STATES, getHubCodeForCity } from '../../utils/indiaHelpers';
+import type { ProtectionTier, ShipmentProtection } from '../../types/trust';
+import { saveShipmentProtection } from '../../data/mockTrust';
+import { TrustBadge } from '../../components/trust/TrustBadge';
 
 // External generator helpers (avoids React compiler purity warnings)
 function generateRandomSuffix() {
@@ -80,6 +83,7 @@ export const CustomerBookShipmentPage: React.FC = () => {
       quantity: 1,
       weightKg: 10,
       declaredValueInr: 25000,
+      protectionTier: 'vexivon_all_risk_cargo_shield' as ProtectionTier | 'none',
       specialInstructions: 'Handle with care; keep away from moisture',
 
       // Speed & Payment
@@ -227,7 +231,7 @@ export const CustomerBookShipmentPage: React.FC = () => {
         progressPercent: 5,
         eta: generateEtaTwoDays(),
         dispatchedAt: nowStr,
-        carrier: 'VELTRAX Express Dedicated Network',
+        carrier: 'VEXIVON Express Dedicated Network',
         priorityLevel: formData.deliverySpeed === 'same_day' ? 'critical_overnight' : 'standard',
         customsStatus: 'pre_approved',
         paymentMethod: formData.paymentMethod,
@@ -305,7 +309,7 @@ export const CustomerBookShipmentPage: React.FC = () => {
             timestamp: nowDisplay,
             actor: customer?.fullName || 'Customer User',
             role: 'Verified Customer',
-            event: 'Self-service shipment consignment booked online via VELTRAX Customer Portal.',
+            event: 'Self-service shipment consignment booked online via VEXIVON Customer Portal.',
             terminalCode: `${originCode}-HUB`,
           },
         ],
@@ -341,6 +345,32 @@ export const CustomerBookShipmentPage: React.FC = () => {
       };
 
       // 3. Save into central data layers
+      if (formData.protectionTier !== 'none') {
+        const protectionRecord: ShipmentProtection = {
+          id: `PRT-2026-${generateRandomSuffix()}`,
+          shipmentId: newTrackingId,
+          declaredValueInr: Number(formData.declaredValueInr) || 25000,
+          cargoCategory: formData.cargoCategory,
+          tier: formData.protectionTier as ProtectionTier,
+          tierName:
+            formData.protectionTier === 'high_value_express_secure'
+              ? 'High-Value Express Secure'
+              : formData.protectionTier === 'cold_chain_spoilage_guarantee'
+              ? 'Cold Chain Spoilage Guarantee'
+              : 'VEXIVON All-Risk Cargo Shield',
+          coverageAmountInr: Math.max(Number(formData.declaredValueInr) * 1.5, 500000),
+          protectionFeeInr: Math.max(Math.round(Number(formData.declaredValueInr) * 0.0025), 250),
+          provider: 'ICICI Lombard General Insurance Co.',
+          certificateNumber: `VEX-SHIELD-${newTrackingId.replace(/[^a-zA-Z0-9]/g, '')}`,
+          status: 'confirmed',
+          startDate: new Date().toISOString(),
+          endDate: new Date(Date.now() + 30 * 86400000).toISOString(),
+          deductibleInr: 2500,
+        };
+        saveShipmentProtection(protectionRecord);
+        newShipment.protection = protectionRecord;
+      }
+
       saveShipment(newShipment);
       saveBooking(newBookingRecord);
 
@@ -373,7 +403,7 @@ export const CustomerBookShipmentPage: React.FC = () => {
             Consignment Registered!
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
-            Your shipment has been assigned to VELTRAX's domestic express corridor and linked to your customer account.
+            Your shipment has been assigned to VEXIVON's domestic express corridor and linked to your customer account.
           </p>
 
           {/* Barcode & Key Identifiers */}
@@ -848,6 +878,98 @@ export const CustomerBookShipmentPage: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, declaredValueInr: Number(e.target.value) })}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
               />
+            </div>
+          </div>
+
+          {/* VEXIVON Trust & Freight Protection Selection */}
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <IndustrialIcon name="shield" size={16} className="text-orange-500" />
+                  <label className="text-xs font-heading font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                    Freight Protection Program
+                  </label>
+                  <TrustBadge type="protection_confirmed" size="sm" label="GUARANTEE ACTIVE" />
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Protect your shipment against in-transit damage, loss, accident, or theft with guaranteed claims resolution.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                {
+                  id: 'vexivon_all_risk_cargo_shield',
+                  title: 'VEXIVON All-Risk Cargo Shield',
+                  badge: 'RECOMMENDED',
+                  coverage: '100% declared value against damage, theft, fire, overturn',
+                  rate: '0.25% of value (min ₹250)',
+                  recommended: true,
+                },
+                {
+                  id: 'high_value_express_secure',
+                  title: 'High-Value Express Secure',
+                  badge: 'HIGH VALUE',
+                  coverage: 'Tamper-evident barcode seal + priority handling & dedicated escort',
+                  rate: '0.50% of value (min ₹500)',
+                  recommended: false,
+                },
+                {
+                  id: 'cold_chain_spoilage_guarantee',
+                  title: 'Cold Chain Spoilage Guarantee',
+                  badge: 'PERISHABLE',
+                  coverage: 'Temperature compliance guarantee for pharma/perishables',
+                  rate: '0.40% of value (min ₹400)',
+                  recommended: false,
+                },
+                {
+                  id: 'none',
+                  title: 'Standard Carrier Liability',
+                  badge: 'BASIC',
+                  coverage: 'Statutory minimum under Carriage by Road Act 2007 (₹10/kg)',
+                  rate: '₹0 (Included)',
+                  recommended: false,
+                },
+              ].map((opt) => {
+                const isSelected = formData.protectionTier === opt.id;
+                return (
+                  <div
+                    key={opt.id}
+                    onClick={() => setFormData({ ...formData, protectionTier: opt.id as any })}
+                    className={`p-3 border rounded-xl cursor-pointer transition-all flex flex-col justify-between ${
+                      isSelected
+                        ? 'bg-orange-50/60 dark:bg-orange-950/20 border-orange-500 ring-2 ring-orange-500/20'
+                        : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-heading font-bold text-xs text-slate-900 dark:text-white">
+                          {opt.title}
+                        </span>
+                        <span
+                          className={`text-[9px] font-bold px-1.5 py-0.2 rounded uppercase ${
+                            opt.recommended
+                              ? 'bg-orange-500 text-white'
+                              : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {opt.badge}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                        {opt.coverage}
+                      </div>
+                    </div>
+                    <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 text-[10px] font-mono text-slate-700 dark:text-slate-300 flex justify-between items-center mt-2">
+                      <span className="text-slate-400">{opt.rate}</span>
+                      <span className="font-bold text-orange-600 dark:text-orange-400">{isSelected ? '✓ SELECTED' : 'SELECT'}</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

@@ -1229,10 +1229,10 @@ export const PaymentsBillingPage: React.FC = () => {
               <div className="border-t border-border dark:border-slate-700 pt-4 text-[11px] text-secondary dark:text-slate-400 grid grid-cols-2 gap-4">
                 <div>
                   <span className="font-semibold text-navy dark:text-slate-200 block mb-0.5">Bank Settlement Details:</span>
-                  <div>Beneficiary: VELTRAX Logistics Private Limited</div>
+                  <div>Beneficiary: VEXIVON Logistics Private Limited</div>
                   <div>Bank: State Bank of India • Branch: Connaught Place</div>
                   <div className="font-mono">A/C: 40918820019 • IFSC: SBIN0000691</div>
-                  <div className="font-mono">UPI VPA: veltrax.corp@sbi</div>
+                  <div className="font-mono">UPI VPA: vexivon.corp@sbi</div>
                 </div>
                 <div className="text-right">
                   <span className="font-semibold text-navy dark:text-slate-200 block mb-0.5">Authorized Signatory:</span>

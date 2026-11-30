@@ -230,8 +230,8 @@ export const AboutPage: React.FC = () => {
 
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
                 {lang === 'hi'
-                  ? 'VELTRAX (वेलट्रैक्स — मीलों से आगे) एक आधुनिक तकनीक-संचालित माल परिवहन और पार्सल प्रबंधन प्रणाली है, जो भारत के प्रमुख व्यापारिक शहरों को पारदर्शी दरों, डिजिटल रसीदों और वास्तविक समय ट्रैकिंग के साथ जोड़ती है।'
-                  : 'VELTRAX (Moving Beyond Miles) is a technology-driven logistics management platform connecting traders, manufacturers, MSMEs, and consumers across major commercial corridors with disciplined scheduling, verifiable e-LR documentation, and milestone checkpoint transparency.'}
+                  ? 'VEXIVON (वेक्सीवोन — बुद्धिमान लॉजिस्टिक्स। भरोसेमंद गति।) एक आधुनिक तकनीक-संचालित माल परिवहन और पार्सल प्रबंधन प्रणाली है, जो भारत के प्रमुख व्यापारिक शहरों को पारदर्शी दरों, डिजिटल रसीदों और वास्तविक समय ट्रैकिंग के साथ जोड़ती है।'
+                  : 'VEXIVON (Intelligent Logistics. Trusted Movement.) is a technology-driven logistics management platform connecting traders, manufacturers, MSMEs, and consumers across major commercial corridors with disciplined scheduling, verifiable e-LR documentation, and milestone checkpoint transparency.'}
               </p>
 
               {/* Quick Key Metrics Strip */}
@@ -287,7 +287,7 @@ export const AboutPage: React.FC = () => {
                   </div>
                   <div>
                     <div className="font-bold text-lg text-white tracking-tight flex items-center gap-1.5">
-                      VELTRAX LOGISTICS
+                      VEXIVON LOGISTICS
                       <span className="w-1.5 h-1.5 rounded-full bg-orange-500 inline-block"></span>
                     </div>
                     <div className="text-[11px] text-slate-400 uppercase tracking-wider">
@@ -417,7 +417,7 @@ export const AboutPage: React.FC = () => {
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
               {lang === 'hi'
                 ? 'प्रत्येक प्रकार के माल के लिए विशेष परिवहन सेवाएं'
-                : 'VELTRAX Logistics Services'}
+                : 'VEXIVON Logistics Services'}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
               {lang === 'hi'
@@ -613,17 +613,17 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. REASONS TO CHOOSE VELTRAX */}
+      {/* 6. REASONS TO CHOOSE VEXIVON */}
       <section className="py-14 sm:py-20 bg-white dark:bg-[#0B1220] border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
             <span className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400 block mb-1">
-              {lang === 'hi' ? 'हमारे फायदे' : 'The VELTRAX Difference'}
+              {lang === 'hi' ? 'हमारे फायदे' : 'The VEXIVON Difference'}
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
               {lang === 'hi'
                 ? 'व्यापारी और उद्योग हमें क्यों चुनते हैं?'
-                : 'Why Businesses Choose VELTRAX'}
+                : 'Why Businesses Choose VEXIVON'}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
               {lang === 'hi'

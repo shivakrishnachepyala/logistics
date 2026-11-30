@@ -52,10 +52,10 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
     label: 'ASSETS',
     items: [
       {
-        name: 'Fleet Management',
+        name: 'Fleet & Driver Management',
         href: '/manager/fleet',
         icon: 'fleet',
-        description: 'Vehicles, drivers, and maintenance',
+        description: 'Carrier fleet, drivers, insurance & compliance',
       },
       {
         name: 'Warehouse Management',
@@ -89,6 +89,31 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'TRUST & SAFETY',
+    items: [
+      {
+        name: 'Trust & Safety Dashboard',
+        href: '/manager/trust',
+        icon: 'shield',
+        badge: 'Active',
+        badgeColor: 'orange',
+        description: 'Carrier verification and compliance vault',
+      },
+      {
+        name: 'Carrier Trust Profiles',
+        href: '/manager/carriers',
+        icon: 'truck',
+        description: 'Verified carrier roster and risk scores',
+      },
+      {
+        name: 'Incidents & Claims',
+        href: '/manager/incidents',
+        icon: 'alert',
+        description: 'Freight protection and incident audits',
+      },
+    ],
+  },
+  {
     label: 'SYSTEM',
     items: [
       {
@@ -102,6 +127,18 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         href: '/manager/branches',
         icon: 'branches',
         description: 'Terminal facilities and hubs',
+      },
+      {
+        name: 'Help & Knowledge Base',
+        href: '/manager/help',
+        icon: 'help',
+        description: 'Operational guides and user knowledge',
+      },
+      {
+        name: 'FAQ Content Manager',
+        href: '/manager/help/manage',
+        icon: 'file-text',
+        description: 'Author and manage knowledge base articles',
       },
       {
         name: 'Settings',

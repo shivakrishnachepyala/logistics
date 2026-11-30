@@ -70,9 +70,9 @@ export const LandingPage: React.FC = () => {
               {/* Slogan & Trust Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-800/60 text-orange-600 dark:text-orange-400 text-xs font-semibold shadow-2xs">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span className="font-bold text-slate-900 dark:text-white tracking-wide">VELTRAX</span>
+                <span className="font-bold text-slate-900 dark:text-white tracking-wide">VEXIVON</span>
                 <span className="text-orange-400 font-bold">—</span>
-                <span className="font-mono font-bold tracking-wider text-orange-600 dark:text-orange-400 uppercase">MOVING BEYOND MILES.</span>
+                <span className="font-mono font-bold tracking-wider text-orange-600 dark:text-orange-400 uppercase">INTELLIGENT LOGISTICS. TRUSTED MOVEMENT.</span>
                 <span className="text-orange-300 dark:text-orange-700 hidden sm:inline">•</span>
                 <span className="text-slate-600 dark:text-slate-300 font-medium hidden sm:inline">{lang === 'hi' ? '9 प्रमुख क्षेत्रीय हब कॉरिडोर' : '9 Regional Hub Corridors'}</span>
               </div>
@@ -81,12 +81,12 @@ export const LandingPage: React.FC = () => {
               <h1 className="font-sans font-bold text-4xl sm:text-5xl lg:text-6xl text-slate-900 dark:text-white tracking-tight leading-[1.08]">
                 {lang === 'hi' ? (
                   <>
-                    वेलट्रैक्स — मीलों से आगे। <br />
+                    वेक्सीवोन — बुद्धिमान लॉजिस्टिक्स। <br />
                     <span className="text-orange-500">तेज, व्यवस्थित और पारदर्शी माल ढुलाई।</span>
                   </>
                 ) : (
                   <>
-                    VELTRAX — MOVING BEYOND MILES. <br />
+                    VEXIVON — Intelligent Logistics. <br />
                     <span className="text-orange-500">Fast, Reliable & Connected Logistics.</span>
                   </>
                 )}
@@ -95,7 +95,7 @@ export const LandingPage: React.FC = () => {
               {/* Supporting Copy */}
               <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl font-normal">
                 {lang === 'hi'
-                  ? 'वेलट्रैक्स एक तकनीक-संचालित लॉजिस्टिक्स प्रबंधन प्लेटफॉर्म है, जो व्यापारियों, निर्माताओं और आधुनिक व्यवसायों को डोरस्टेप पार्सल कलेक्शन, शेड्यूल्ड हाईवे कॉरिडोर और पारदर्शी डिलीवरी ऑपरेशंस से जोड़ता है।'
+                  ? 'वेक्सीवोन (VEXIVON) एक तकनीक-संचालित लॉजिस्टिक्स प्रबंधन प्लेटफॉर्म है, जो व्यापारियों, निर्माताओं और आधुनिक व्यवसायों को डोरस्टेप पार्सल कलेक्शन, शेड्यूल्ड हाईवे कॉरिडोर और पारदर्शी डिलीवरी ऑपरेशंस से जोड़ता है।'
                   : 'A technology-driven logistics management platform connecting businesses, customers, and transportation networks through reliable, fast, and efficient delivery operations.'}
               </p>
 
@@ -137,7 +137,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Column: VELTRAX Logistics Journey & Multimodal Illustration */}
+            {/* Right Column: VEXIVON Logistics Journey & Multimodal Illustration */}
             <div className="lg:col-span-5 relative mt-4 lg:mt-0">
               <div className="bg-white dark:bg-[#1E293B] border border-slate-200/90 dark:border-slate-700 shadow-xl rounded-3xl p-6 sm:p-7 relative overflow-hidden transition-all hover:shadow-2xl">
 
@@ -288,10 +288,10 @@ export const LandingPage: React.FC = () => {
                       <ellipse cx="58" cy="29" rx="62" ry="7" fill="#0F172A" opacity="0.15" />
                       {/* Truck Cargo Box */}
                       <rect x="0" y="0" width="94" height="25" rx="3" fill="url(#truckBody)" />
-                      {/* VELTRAX Branding on Cargo Box */}
+                      {/* VEXIVON Branding on Cargo Box */}
                       <rect x="9" y="5" width="15" height="15" rx="2.5" fill="#FFFFFF" opacity="0.95" />
                       <text x="16.5" y="15.8" fill="#F97316" fontSize="9.5" fontWeight="bold" fontFamily="sans-serif" textAnchor="middle">V</text>
-                      <text x="30" y="15.8" fill="#FFFFFF" fontSize="8" fontWeight="bold" fontFamily="sans-serif" letterSpacing="0.8">VELTRAX</text>
+                      <text x="30" y="15.8" fill="#FFFFFF" fontSize="8" fontWeight="bold" fontFamily="sans-serif" letterSpacing="0.8">VEXIVON</text>
                       {/* Truck Cabin */}
                       <path d="M 94 8 L 108 8 L 116 17 L 116 25 L 94 25 Z" fill="#0F172A" />
                       <path d="M 96 10 L 106 10 L 111 17 L 96 17 Z" fill="#94A3B8" />
@@ -410,8 +410,8 @@ export const LandingPage: React.FC = () => {
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto">
               {lang === 'hi'
-                ? 'अपनी वेलट्रैक्स बिलती रसीद या कंसाइनमेंट नंबर दर्ज करें और चेकपॉइंट प्रगति देखें।'
-                : 'Enter your VELTRAX Consignment ID or Bilty number to view transit checkpoints, route status, and expected delivery.'}
+                ? 'अपनी वेक्सीवोन बिलती रसीद या कंसाइनमेंट नंबर दर्ज करें और चेकपॉइंट प्रगति देखें।'
+                : 'Enter your VEXIVON Consignment ID or Bilty number to view transit checkpoints, route status, and expected delivery.'}
             </p>
           </div>
 
@@ -579,7 +579,7 @@ export const LandingPage: React.FC = () => {
               {lang === 'hi' ? 'सरल प्रक्रिया' : 'Simple 4-Step Journey'}
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
-              {lang === 'hi' ? 'पार्सल भेजना अब बेहद आसान' : 'How VELTRAX Works for You'}
+              {lang === 'hi' ? 'पार्सल भेजना अब बेहद आसान' : 'How VEXIVON Works for You'}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
               {lang === 'hi'
@@ -652,7 +652,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. WHY VELTRAX SECTION */}
+      {/* 5. WHY VEXIVON SECTION */}
       <section id="about" className="py-16 sm:py-20 bg-slate-50 dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -660,7 +660,7 @@ export const LandingPage: React.FC = () => {
             {/* Left 6 cols */}
             <div className="lg:col-span-6 space-y-6">
               <div className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
-                {lang === 'hi' ? 'हमारा संकल्प' : 'Why Businesses Choose VELTRAX'}
+                {lang === 'hi' ? 'हमारा संकल्प' : 'Why Businesses Choose VEXIVON'}
               </div>
               <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white leading-tight">
                 {lang === 'hi'
@@ -738,7 +738,7 @@ export const LandingPage: React.FC = () => {
                 <div className="absolute top-0 right-0 w-80 h-80 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="text-xs font-semibold text-orange-400 uppercase tracking-wider mb-2">
-                  VELTRAX Architecture
+                  VEXIVON Architecture
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 leading-snug">
                   {lang === 'hi' ? 'पारदर्शी माल परिवहन व्यवस्था' : 'Transparent Logistics Built for Growth'}
@@ -952,7 +952,7 @@ export const LandingPage: React.FC = () => {
                   </div>
                   <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 flex items-center gap-2">
                     <IndustrialIcon name="file" size={16} className="text-orange-500" />
-                    <span>support@veltrax.in</span>
+                    <span>support@vexivon.in</span>
                   </div>
                   <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     {lang === 'hi' ? 'ऑनलाइन दर व रूट संबंधी जानकारी' : 'Online inquiry desk for freight rates and scheduling'}

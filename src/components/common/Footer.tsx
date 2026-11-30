@@ -74,10 +74,10 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex flex-col">
                 <span className="font-sans font-bold text-xl text-white tracking-tight">
-                  VELTRAX
+                  VEXIVON
                 </span>
                 <span className="text-[10px] font-semibold text-orange-400 tracking-wider uppercase font-mono">
-                  MOVING BEYOND MILES.
+                  INTELLIGENT LOGISTICS. TRUSTED MOVEMENT.
                 </span>
               </div>
             </div>
@@ -93,7 +93,7 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-orange-400 font-medium">Inquiry:</span>
-                <a href="mailto:support@veltrax.in" className="hover:text-white transition-colors">support@veltrax.in</a>
+                <a href="mailto:support@vexivon.in" className="hover:text-white transition-colors">support@vexivon.in</a>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-[#25D366] font-medium">WhatsApp:</span>
@@ -160,7 +160,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/about" className="hover:text-white transition-colors flex items-center gap-1">
-                  <span>›</span> {lang === 'hi' ? 'हमारे बारे में' : 'About VELTRAX'}
+                  <span>›</span> {lang === 'hi' ? 'हमारे बारे में' : 'About VEXIVON'}
                 </Link>
               </li>
               <li>
@@ -221,7 +221,7 @@ export const Footer: React.FC = () => {
               : 'All shipments are carried under the Goods Transport Agency regulations. Transparent e-way bills and compliant logistics operations.'}
           </div>
           <div className="shrink-0 text-slate-400 font-medium">
-            © 2026 VELTRAX LOGISTICS INDIA • MOVING BEYOND MILES.
+            © 2026 VEXIVON LOGISTICS TECHNOLOGIES • INTELLIGENT LOGISTICS. TRUSTED MOVEMENT.
           </div>
         </div>
       </div>

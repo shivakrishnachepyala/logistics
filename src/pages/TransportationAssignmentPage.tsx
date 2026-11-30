@@ -14,6 +14,11 @@ import type {
 } from '../types';
 import { AppIcon } from '../components/common/AppIcon';
 import { useEnterprise } from '../context/EnterpriseContext';
+import { evaluateFreightEligibility, assertAssignmentEligible } from '../services/eligibilityEngine';
+import { getCarriers, getVerifiedVehicles, getVerifiedDrivers } from '../data/mockTrust';
+import type { Carrier, VerifiedVehicle, VerifiedDriver } from '../types/trust';
+import { TrustBadge } from '../components/trust/TrustBadge';
+import { ContextualHelpDrawer } from '../components/help/ContextualHelpDrawer';
 
 export const TransportationAssignmentPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -23,6 +28,22 @@ export const TransportationAssignmentPage: React.FC = () => {
   const [shipments, setShipments] = useState<Shipment[]>(() => getStoredShipments());
   const [drivers] = useState<DriverInfo[]>(() => getDrivers());
   const [assignments, setAssignments] = useState<TransportAssignment[]>(() => getTransportAssignments());
+  const [trustCarriers, setTrustCarriers] = useState<Carrier[]>(() => getCarriers());
+  const [trustVehicles, setTrustVehicles] = useState<VerifiedVehicle[]>(() => getVerifiedVehicles());
+  const [trustDrivers, setTrustDrivers] = useState<VerifiedDriver[]>(() => getVerifiedDrivers());
+  const [contextualHelpKey, setContextualHelpKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setShipments(getStoredShipments());
+      setAssignments(getTransportAssignments());
+      setTrustCarriers(getCarriers());
+      setTrustVehicles(getVerifiedVehicles());
+      setTrustDrivers(getVerifiedDrivers());
+    };
+    window.addEventListener('freightline_storage_update', handleUpdate);
+    return () => window.removeEventListener('freightline_storage_update', handleUpdate);
+  }, []);
 
   // Form State
   const [selectedShipmentId, setSelectedShipmentId] = useState<string>(() => {
@@ -33,7 +54,7 @@ export const TransportationAssignmentPage: React.FC = () => {
 
   const [activeMode, setActiveMode] = useState<TransportMode>('road');
   const [carrierType, setCarrierType] = useState<CarrierType>('in_house');
-  const [carrierName, setCarrierName] = useState<string>('VELTRAX Express Road Fleet');
+  const [carrierName, setCarrierName] = useState<string>('VEXIVON Express Road Fleet');
   const [notes, setNotes] = useState<string>('');
   const [assignedBy, setAssignedBy] = useState<string>('Fleet Operations Desk');
   const [autoDispatch, setAutoDispatch] = useState<boolean>(true);
@@ -94,6 +115,39 @@ export const TransportationAssignmentPage: React.FC = () => {
     return shipments.find(s => s.id === selectedShipmentId) || shipments[0];
   }, [shipments, selectedShipmentId]);
 
+  const targetCarrierName =
+    activeMode === 'rail'
+      ? railCarrier
+      : activeMode === 'air'
+      ? airAirline
+      : activeMode === 'sea'
+      ? seaShippingLine
+      : carrierName;
+
+  // Real-time Authoritative Eligibility Evaluation
+  const eligibilityResult = useMemo(() => {
+    if (!selectedShipment) return null;
+    return evaluateFreightEligibility({
+      shipmentId: selectedShipment.id,
+      carrierName: targetCarrierName,
+      carrierType,
+      mode: activeMode,
+      vehiclePlate: activeMode === 'road' ? roadPlate : undefined,
+      driverId: activeMode === 'road' ? roadDriverId : undefined,
+      cargoWeightKg: selectedShipment.cargo.weightKg,
+      cargoVolumeCbm: selectedShipment.cargo.volumeCbm,
+      isHazardous: selectedShipment.cargo.hazardous,
+      isTemperatureControlled: selectedShipment.cargo.temperatureControlled,
+    });
+  }, [
+    selectedShipment,
+    targetCarrierName,
+    carrierType,
+    activeMode,
+    roadPlate,
+    roadDriverId,
+  ]);
+
   const handleSelectShipment = (shipmentId: string) => {
     setSelectedShipmentId(shipmentId);
     const target = shipments.find(s => s.id === shipmentId);
@@ -113,13 +167,22 @@ export const TransportationAssignmentPage: React.FC = () => {
     } else {
       setActiveMode('road');
       setCarrierType('in_house');
-      setCarrierName('VELTRAX Express Road Fleet');
+      setCarrierName('VEXIVON Express Road Fleet');
     }
   };
 
   // When driver picker is changed, update driver info
   const handleDriverChange = (driverId: string) => {
     setRoadDriverId(driverId);
+    const td = trustDrivers.find(item => item.id === driverId);
+    if (td) {
+      setRoadDriverName(td.fullName);
+      setRoadDriverPhone(td.phone);
+      if (td.assignedVehiclePlate) {
+        setRoadPlate(td.assignedVehiclePlate);
+      }
+      return;
+    }
     const d = drivers.find(item => item.id === driverId);
     if (d) {
       setRoadDriverName(d.name);
@@ -129,10 +192,50 @@ export const TransportationAssignmentPage: React.FC = () => {
     }
   };
 
+  // When vehicle picker is changed
+  const handleVehicleChange = (plate: string) => {
+    setRoadPlate(plate);
+    const tv = trustVehicles.find(item => item.plateNumber === plate);
+    if (tv) {
+      setRoadVehicleType(`${tv.makeModel} (${tv.type})`);
+      if (tv.assignedDriverId) {
+        setRoadDriverId(tv.assignedDriverId);
+        if (tv.assignedDriverName) setRoadDriverName(tv.assignedDriverName);
+      }
+    }
+  };
+
   // Submit and save transportation assignment
   const handleDispatchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedShipment) return;
+
+    if (eligibilityResult && !eligibilityResult.isEligible) {
+      alert(
+        `Trust Before Transport Block:\n\nConsignment ${selectedShipment.id} cannot be allocated due to mandatory compliance failures:\n\n• ${eligibilityResult.blockingReasons.join(
+          '\n• '
+        )}`
+      );
+      return;
+    }
+
+    try {
+      assertAssignmentEligible({
+        shipmentId: selectedShipment.id,
+        carrierName: targetCarrierName,
+        carrierType,
+        mode: activeMode,
+        vehiclePlate: activeMode === 'road' ? roadPlate : undefined,
+        driverId: activeMode === 'road' ? roadDriverId : undefined,
+        cargoWeightKg: selectedShipment.cargo.weightKg,
+        cargoVolumeCbm: selectedShipment.cargo.volumeCbm,
+        isHazardous: selectedShipment.cargo.hazardous,
+        isTemperatureControlled: selectedShipment.cargo.temperatureControlled,
+      });
+    } catch (err: any) {
+      alert(err.message || 'Dispatch blocked by compliance verification.');
+      return;
+    }
 
     const assignmentId = `ASN-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     const nowStr = new Date().toLocaleString('en-IN');
@@ -187,13 +290,14 @@ export const TransportationAssignmentPage: React.FC = () => {
       shipmentId: selectedShipment.id,
       mode: activeMode,
       carrierType,
-      carrierName,
+      carrierName: targetCarrierName,
       status: autoDispatch ? 'in_transit' : 'assigned',
       assignedAt: nowStr,
       dispatchedAt: autoDispatch ? nowStr : undefined,
       estimatedDelivery: selectedShipment.eta,
       notes,
       assignedBy,
+      eligibilityResult: eligibilityResult || undefined,
       roadDetails,
       railDetails,
       airDetails,
@@ -380,7 +484,7 @@ export const TransportationAssignmentPage: React.FC = () => {
                       onClick={() => {
                         setActiveMode(item.mode);
                         if (item.mode === 'road') {
-                          setCarrierName('VELTRAX Express Road Fleet');
+                          setCarrierName('VEXIVON Express Road Fleet');
                           setCarrierType('in_house');
                         } else if (item.mode === 'rail') {
                           setCarrierName('CONCOR (Container Corporation of India)');
@@ -421,7 +525,7 @@ export const TransportationAssignmentPage: React.FC = () => {
                     type="button"
                     onClick={() => {
                       setCarrierType('in_house');
-                      setCarrierName(activeMode === 'road' ? 'VELTRAX Express Road Fleet' : 'VELTRAX Intermodal Division');
+                      setCarrierName(activeMode === 'road' ? 'VEXIVON Express Road Fleet' : 'VEXIVON Intermodal Division');
                     }}
                     className={`py-1.5 rounded-md font-semibold transition-colors ${
                       carrierType === 'in_house'
@@ -452,17 +556,50 @@ export const TransportationAssignmentPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Carrier / Partner Entity Name
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 flex justify-between">
+                  <span>Carrier / Partner Entity Name</span>
+                  <span className="text-[10px] text-orange-600 font-normal">Trust Directory</span>
                 </label>
-                <input
-                  type="text"
+                <select
                   value={carrierName}
-                  onChange={(e) => setCarrierName(e.target.value)}
-                  required
-                  placeholder="e.g. VELTRAX Road Express / CONCOR / IndiGo"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCarrierName(val);
+                    const matched = trustCarriers.find(c => c.name === val || c.id === val);
+                    if (matched) {
+                      setCarrierType(matched.carrierType);
+                    }
+                  }}
                   className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                />
+                >
+                  <optgroup label="Verified Active Carriers">
+                    {trustCarriers
+                      .filter(c => c.verificationStatus === 'verified')
+                      .map(c => (
+                        <option key={c.id} value={c.name}>
+                          {c.name} ({c.carrierType === 'in_house' ? 'In-House' : '3PL'}) — Rating: {c.riskScore}/100 [VERIFIED]
+                        </option>
+                      ))}
+                  </optgroup>
+                  <optgroup label="Conditional / Pending Review">
+                    {trustCarriers
+                      .filter(c => c.verificationStatus === 'conditional_approval' || c.verificationStatus === 'pending' || c.verificationStatus === 'under_review')
+                      .map(c => (
+                        <option key={c.id} value={c.name}>
+                          {c.name} — Status: {c.verificationStatus.toUpperCase()}
+                        </option>
+                      ))}
+                  </optgroup>
+                  <optgroup label="Restricted / Suspended Carriers (Compliance Blocks)">
+                    {trustCarriers
+                      .filter(c => c.verificationStatus === 'suspended' || c.verificationStatus === 'rejected')
+                      .map(c => (
+                        <option key={c.id} value={c.name}>
+                          ⚠️ {c.name} — [{c.verificationStatus.toUpperCase()}]
+                        </option>
+                      ))}
+                  </optgroup>
+                </select>
               </div>
             </div>
 
@@ -478,34 +615,65 @@ export const TransportationAssignmentPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Assign Company Driver
+                    <label className="block font-semibold text-slate-700 mb-1 flex justify-between">
+                      <span>Assign Commercial Driver</span>
+                      <span className="text-[10px] text-teal font-normal">NSDL Sarathi API</span>
                     </label>
                     <select
                       value={roadDriverId}
                       onChange={(e) => handleDriverChange(e.target.value)}
                       className="w-full bg-white border border-slate-200 rounded-lg p-2 font-medium text-slate-800 focus:ring-2 focus:ring-orange-500"
                     >
-                      {drivers.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name} ({d.badgeNumber}) — {d.vehiclePlate} [{d.status.toUpperCase()}]
-                        </option>
-                      ))}
+                      <optgroup label="Verified Commercial Drivers (DL Active)">
+                        {trustDrivers
+                          .filter((d) => d.verificationStatus === 'verified')
+                          .map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.fullName} ({d.id}) — DL: {d.drivingLicenseNumber} [VERIFIED]
+                            </option>
+                          ))}
+                      </optgroup>
+                      <optgroup label="Non-Compliant / Flagged Drivers (Test Block)">
+                        {trustDrivers
+                          .filter((d) => d.verificationStatus !== 'verified')
+                          .map((d) => (
+                            <option key={d.id} value={d.id}>
+                              ⚠️ {d.fullName} ({d.id}) — [{d.verificationStatus.toUpperCase()}]
+                            </option>
+                          ))}
+                      </optgroup>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Vehicle Registration Plate
+                    <label className="block font-semibold text-slate-700 mb-1 flex justify-between">
+                      <span>Vehicle Registration Plate</span>
+                      <span className="text-[10px] text-teal font-normal">Vahan Registry</span>
                     </label>
-                    <input
-                      type="text"
+                    <select
                       value={roadPlate}
-                      onChange={(e) => setRoadPlate(e.target.value)}
-                      required
-                      placeholder="e.g. RJ-14-GA-8820"
+                      onChange={(e) => handleVehicleChange(e.target.value)}
                       className="w-full bg-white border border-slate-200 rounded-lg p-2 font-mono text-slate-800 focus:ring-2 focus:ring-orange-500"
-                    />
+                    >
+                      <optgroup label="Verified Vehicles (Fitness, PUC & Insurance Active)">
+                        {trustVehicles
+                          .filter((v) => v.verificationStatus === 'verified')
+                          .map((v) => (
+                            <option key={v.id} value={v.plateNumber}>
+                              {v.plateNumber} — {v.makeModel} ({v.capacityKg.toLocaleString()} kg) [VERIFIED]
+                            </option>
+                          ))}
+                      </optgroup>
+                      <optgroup label="Expired / Non-Compliant Vehicles (Test Block)">
+                        {trustVehicles
+                          .filter((v) => v.verificationStatus !== 'verified')
+                          .map((v) => (
+                            <option key={v.id} value={v.plateNumber}>
+                              ⚠️ {v.plateNumber} — {v.makeModel} [{v.verificationStatus.toUpperCase()}]
+                            </option>
+                          ))}
+                      </optgroup>
+                    </select>
                   </div>
 
                   <div>
@@ -859,6 +1027,108 @@ export const TransportationAssignmentPage: React.FC = () => {
               </div>
             )}
 
+            {/* REAL-TIME TRUST BEFORE TRANSPORT DIAGNOSTICS CARD */}
+            {eligibilityResult && (
+              <div
+                className={`p-4 sm:p-5 rounded-xl border transition-all ${
+                  eligibilityResult.isEligible
+                    ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700/80 text-emerald-950 dark:text-emerald-100'
+                    : 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-400 dark:border-rose-700 text-rose-950 dark:text-rose-100'
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 mb-3 border-current/20">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        eligibilityResult.isEligible
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-rose-600 text-white'
+                      }`}
+                    >
+                      <AppIcon
+                        name={eligibilityResult.isEligible ? 'shield' : 'alert'}
+                        size={18}
+                      />
+                    </div>
+                    <div>
+                      <div className="font-heading font-black text-xs uppercase tracking-wider">
+                        {eligibilityResult.isEligible
+                          ? 'TRUST BEFORE TRANSPORT: ALLOCATION ELIGIBLE'
+                          : 'DISPATCH BLOCKED: MANDATORY COMPLIANCE DEFICIENCIES'}
+                      </div>
+                      <div className="text-[11px] opacity-80">
+                        {eligibilityResult.summary}
+                      </div>
+                    </div>
+                  </div>
+                  <TrustBadge
+                    type={eligibilityResult.isEligible ? 'eligibility_passed' : 'eligibility_blocked'}
+                    size="sm"
+                    label={eligibilityResult.isEligible ? 'ELIGIBILITY PASSED' : 'DISPATCH BLOCKED'}
+                  />
+                </div>
+
+                {/* If blocked, show blocking reasons */}
+                {!eligibilityResult.isEligible && (
+                  <div className="space-y-2 mb-3 bg-white/70 dark:bg-slate-900/60 p-3 rounded-lg border border-rose-300 dark:border-rose-800 text-xs">
+                    <div className="font-bold text-rose-700 dark:text-rose-400 uppercase text-[10px] tracking-wider flex items-center gap-1.5">
+                      <AppIcon name="alert" size={12} />
+                      <span>Blocking Violations Requiring Resolution:</span>
+                    </div>
+                    <ul className="space-y-1 text-slate-800 dark:text-slate-200">
+                      {eligibilityResult.blockingReasons.map((reason, idx) => (
+                        <li key={idx} className="flex items-start gap-1.5 text-[11px]">
+                          <span className="text-rose-600 font-bold shrink-0 mt-0.5">✕</span>
+                          <span>{reason}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="pt-2 border-t border-rose-200 dark:border-rose-800/60 flex items-center justify-between">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">Need resolution steps?</span>
+                      <button
+                        type="button"
+                        onClick={() => setContextualHelpKey('blocked_dispatch')}
+                        className="text-[11px] font-semibold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1"
+                      >
+                        <AppIcon name="help" className="w-3.5 h-3.5" />
+                        Read Dispatch Resolution Guide →
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* If conditions exist */}
+                {eligibilityResult.conditions.length > 0 && (
+                  <div className="space-y-1 mb-3 text-xs bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-2.5 rounded-lg text-amber-900 dark:text-amber-200">
+                    <div className="font-bold text-[10px] uppercase">Special Dispatch Conditions:</div>
+                    {eligibilityResult.conditions.map((cond, idx) => (
+                      <div key={idx} className="text-[11px]">• {cond}</div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Summary Checks Matrix */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-mono">
+                  {eligibilityResult.checks.slice(0, 4).map((chk) => (
+                    <div
+                      key={chk.id}
+                      className={`p-2 rounded border ${
+                        chk.passed
+                          ? 'bg-emerald-100/50 dark:bg-emerald-900/30 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
+                          : 'bg-rose-100/50 dark:bg-rose-900/30 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'
+                      }`}
+                    >
+                      <div className="font-bold uppercase flex items-center gap-1">
+                        <span>{chk.passed ? '✓' : '✕'}</span>
+                        <span className="truncate">{chk.name}</span>
+                      </div>
+                      <div className="text-[9px] truncate opacity-80 mt-0.5">{chk.message}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Step E: Dispatch Controls & CTA */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
               <div>
@@ -900,10 +1170,19 @@ export const TransportationAssignmentPage: React.FC = () => {
 
               <button
                 type="submit"
-                className="px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-heading font-bold text-xs uppercase tracking-wider rounded-lg shadow-saas-sm hover:shadow-saas-md transition-all flex items-center justify-center gap-2"
+                disabled={eligibilityResult ? !eligibilityResult.isEligible : false}
+                className={`px-6 py-2.5 font-heading font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 ${
+                  eligibilityResult && !eligibilityResult.isEligible
+                    ? 'bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed shadow-none'
+                    : 'bg-orange-500 hover:bg-orange-600 text-white shadow-saas-sm hover:shadow-saas-md cursor-pointer'
+                }`}
               >
-                <AppIcon name="check" size={15} />
-                <span>Confirm & Dispatch Assignment</span>
+                <AppIcon name={eligibilityResult && !eligibilityResult.isEligible ? 'alert' : 'check'} size={15} />
+                <span>
+                  {eligibilityResult && !eligibilityResult.isEligible
+                    ? 'BLOCKED: TRUST COMPLIANCE REQUIRED'
+                    : 'Confirm & Dispatch Assignment'}
+                </span>
               </button>
             </div>
           </form>
@@ -997,8 +1276,8 @@ export const TransportationAssignmentPage: React.FC = () => {
                 <th className="py-3 px-4">Consignment</th>
                 <th className="py-3 px-4">Mode</th>
                 <th className="py-3 px-4">Carrier / Operator</th>
-                <th className="py-3 px-4">Vehicle / Train / Flight / Vessel</th>
-                <th className="py-3 px-4">Dispatched At</th>
+                <th className="py-3 px-4">Vehicle / Manifest</th>
+                <th className="py-3 px-4">Trust Standing</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -1038,8 +1317,12 @@ export const TransportationAssignmentPage: React.FC = () => {
                     <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400 text-[11px]">
                       {refDisplay}
                     </td>
-                    <td className="py-3 px-4 font-mono text-slate-500 dark:text-slate-400 text-[11px]">
-                      {asn.dispatchedAt || asn.assignedAt}
+                    <td className="py-3 px-4">
+                      <TrustBadge
+                        type={asn.eligibilityResult && !asn.eligibilityResult.isEligible ? 'eligibility_blocked' : 'eligibility_passed'}
+                        size="sm"
+                        label={asn.eligibilityResult && !asn.eligibilityResult.isEligible ? 'BLOCKED' : 'VERIFIED'}
+                      />
                     </td>
                     <td className="py-3 px-4">
                       <span
@@ -1078,6 +1361,14 @@ export const TransportationAssignmentPage: React.FC = () => {
           </table>
         </div>
       </div>
+      {/* Contextual Knowledge Base Drawer */}
+      <ContextualHelpDrawer
+        isOpen={!!contextualHelpKey}
+        onClose={() => setContextualHelpKey(null)}
+        triggerKey={contextualHelpKey || undefined}
+        title="Dispatch Compliance Guide"
+        referenceId={selectedShipment?.id}
+      />
     </div>
   );
 };

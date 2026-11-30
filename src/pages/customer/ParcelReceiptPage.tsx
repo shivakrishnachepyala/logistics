@@ -165,7 +165,7 @@ export const ParcelReceiptPage: React.FC = () => {
   const handleDownloadText = () => {
     const textContent = `
 ================================================================================
-VELTRAX LOGISTICS MANAGEMENT SYSTEM
+VEXIVON LOGISTICS MANAGEMENT SYSTEM
 OFFICIAL ELECTRONIC LORRY RECEIPT (e-LR / BILTY)
 Receipt / LR Number: ${lrNumber}
 Consignment / Tracking ID: ${trackingNumber}
@@ -213,7 +213,7 @@ Consignee Delivery OTP:    ${shipment.deliveryOtp || '4829'}
 STATUTORY DECLARATION:
 Issued under the Carriage by Road Act 2007 and Goods Transport Agency rules.
 Carrier: ${shipment.carrier}
-Helpline: 1800-266-8829 | support@veltrax.in | WhatsApp: +91 6303766064
+Helpline: 1800-266-8829 | support@vexivon.in | WhatsApp: +91 6303766064
 ================================================================================
     `.trim();
 
@@ -221,7 +221,7 @@ Helpline: 1800-266-8829 | support@veltrax.in | WhatsApp: +91 6303766064
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `VELTRAX_Receipt_${lrNumber}.txt`;
+    link.download = `VEXIVON_Receipt_${lrNumber}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -318,7 +318,7 @@ Helpline: 1800-266-8829 | support@veltrax.in | WhatsApp: +91 6303766064
                 </div>
                 <div>
                   <div className="font-black text-2xl tracking-tight text-slate-900 dark:text-white print:text-black leading-none">
-                    VELTRAX LOGISTICS
+                    VEXIVON LOGISTICS
                   </div>
                   <div className="text-[11px] font-semibold tracking-wider text-orange-600 dark:text-orange-400 print:text-orange-600 uppercase mt-0.5">
                     Express Multimodal Freight & Parcel Network
@@ -327,7 +327,7 @@ Helpline: 1800-266-8829 | support@veltrax.in | WhatsApp: +91 6303766064
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 print:text-slate-600 mt-3 space-y-0.5">
                 <div>Registered Office: Barakhamba Road, Connaught Place, New Delhi 110001</div>
-                <div>Customer Helpdesk: 1800-266-8829 • support@veltrax.in • WhatsApp: +91 6303766064</div>
+                <div>Customer Helpdesk: 1800-266-8829 • support@vexivon.in • WhatsApp: +91 6303766064</div>
                 <div className="font-mono text-[11px]">GSTIN: 07AAACF8829F1Z4 • PAN: AAACF8829F • GTA Reg No: GTA/DEL/2026/882</div>
               </div>
             </div>
@@ -605,7 +605,7 @@ Helpline: 1800-266-8829 | support@veltrax.in | WhatsApp: +91 6303766064
                 <strong>Carriage by Road Act 2007 Compliance:</strong> All goods carried subject to the standard conditions of domestic freight carriage.
               </div>
               <div className="font-mono text-[10px] text-slate-400">
-                Carrier: {shipment.carrier} • Verified via VELTRAX Central Operations
+                Carrier: {shipment.carrier} • Verified via VEXIVON Central Operations
               </div>
             </div>
           </div>
@@ -623,7 +623,7 @@ Helpline: 1800-266-8829 | support@veltrax.in | WhatsApp: +91 6303766064
 
             <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-800/40 print:bg-slate-50">
               <div className="h-10 border-b border-slate-300 dark:border-slate-600 border-dashed flex items-end justify-center pb-1 text-[11px] text-slate-400 font-mono">
-                VELTRAX Authorized Dispatch
+                VEXIVON Authorized Dispatch
               </div>
               <div className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mt-2">
                 Carrier Stamp & Sign

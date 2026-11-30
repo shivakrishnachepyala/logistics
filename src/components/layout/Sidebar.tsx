@@ -16,23 +16,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
 }) => {
-  const sidebarContent = (
-    <div className="h-full flex flex-col bg-navy-900 text-slate-300 border-r border-navy-800 select-none">
+  const renderSidebarContent = (collapsed: boolean) => (
+    <div className="h-full flex flex-col bg-navy-900 text-slate-300 border-r border-slate-200 dark:border-slate-800 shadow-xs select-none">
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-navy-800/80 bg-navy-950/40">
+      <div className={`h-16 flex items-center border-b border-navy-800/80 bg-navy-950/40 shrink-0 ${
+        collapsed ? 'px-2 justify-between' : 'px-4 justify-between'
+      }`}>
         <NavLink
           to="/manager/dashboard"
           onClick={onCloseMobile}
           className="flex items-center gap-3 overflow-hidden group"
-          title="VELTRAX LMS Home"
+          title="VEXIVON LMS Home"
         >
-          <div className="w-9 h-9 rounded-lg bg-orange-500 text-white flex items-center justify-center font-heading font-black text-lg shadow-sm group-hover:bg-orange-600 transition-colors shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-orange-500 text-white flex items-center justify-center font-heading font-black text-base shadow-sm group-hover:bg-orange-600 transition-colors shrink-0">
             V
           </div>
-          {!isCollapsed && (
+          {!collapsed && (
             <div className="flex flex-col min-w-0">
               <span className="font-heading font-bold text-base text-white tracking-tight leading-none flex items-center gap-1.5">
-                VELTRAX
+                VEXIVON
                 <span className="w-1.5 h-1.5 rounded-full bg-orange-500 inline-block"></span>
               </span>
               <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mt-1">
@@ -46,18 +48,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="hidden md:flex p-1.5 text-slate-400 hover:text-white hover:bg-navy-800 rounded-md transition-colors"
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="hidden md:flex p-1.5 text-slate-400 hover:text-white hover:bg-navy-800 rounded-md transition-colors shrink-0"
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          <AppIcon name={isCollapsed ? 'chevron-right' : 'chevron-left'} size={16} />
+          <AppIcon name={collapsed ? 'chevron-right' : 'chevron-left'} size={15} />
         </button>
 
         {/* Mobile Close Button */}
         <button
           type="button"
           onClick={onCloseMobile}
-          className="md:hidden p-1.5 text-slate-400 hover:text-white hover:bg-navy-800 rounded-md transition-colors"
+          className="md:hidden p-1.5 text-slate-400 hover:text-white hover:bg-navy-800 rounded-md transition-colors shrink-0"
           aria-label="Close sidebar"
         >
           <AppIcon name="x" size={18} />
@@ -65,11 +67,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Navigation Links Area */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin scrollbar-thumb-navy-700">
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin scrollbar-thumb-navy-700 min-h-0">
         {NAVIGATION_GROUPS.map((group) => (
           <div key={group.label} className="space-y-1">
             {/* Group Label */}
-            {!isCollapsed ? (
+            {!collapsed ? (
               <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                 {group.label}
               </div>
@@ -83,13 +85,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.href}
                 to={item.href}
                 onClick={onCloseMobile}
-                title={isCollapsed ? item.name : undefined}
+                title={collapsed ? item.name : undefined}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group relative ${
                     isActive
                       ? 'bg-orange-500 text-white shadow-sm font-semibold'
                       : 'text-slate-300 hover:bg-navy-800/80 hover:text-white'
-                  } ${isCollapsed ? 'justify-center px-2' : ''}`
+                  } ${collapsed ? 'justify-center px-2' : ''}`
                 }
               >
                 {({ isActive }) => (
@@ -99,11 +101,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       size={18}
                       className={isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}
                     />
-                    {!isCollapsed && (
+                    {!collapsed && (
                       <span className="truncate flex-1">{item.name}</span>
                     )}
 
-                    {!isCollapsed && item.badge && (
+                    {!collapsed && item.badge && (
                       <span
                         className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                           isActive
@@ -118,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     )}
 
                     {/* Collapsed Tooltip */}
-                    {isCollapsed && (
+                    {collapsed && (
                       <div className="absolute left-full ml-3 px-2.5 py-1 bg-navy-950 text-white text-xs rounded-md shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap border border-navy-800">
                         {item.name}
                         {item.badge && ` (${item.badge})`}
@@ -133,8 +135,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Footer Area: System Status & Public Link */}
-      <div className="p-3 border-t border-navy-800/80 bg-navy-950/30">
-        {!isCollapsed ? (
+      <div className="p-3 border-t border-navy-800/80 bg-navy-950/30 shrink-0">
+        {!collapsed ? (
           <div className="p-2.5 rounded-lg bg-navy-800/50 border border-navy-700/50 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -162,11 +164,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Desktop Sidebar (Permanent) */}
       <aside
-        className={`hidden md:flex flex-col shrink-0 transition-all duration-200 ease-in-out z-30 ${
-          isCollapsed ? 'w-18' : 'w-64'
+        className={`hidden md:flex flex-col shrink-0 h-full overflow-hidden transition-all duration-200 ease-in-out z-30 ${
+          isCollapsed ? 'w-20' : 'w-64'
         }`}
       >
-        {sidebarContent}
+        {renderSidebarContent(isCollapsed)}
       </aside>
 
       {/* Mobile Drawer (Overlay) */}
@@ -180,8 +182,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           />
 
           {/* Drawer Canvas */}
-          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-navy-900 shadow-2xl z-10 animate-in slide-in-from-left duration-200">
-            {sidebarContent}
+          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-navy-900 shadow-2xl z-10 animate-in slide-in-from-left duration-200 h-full overflow-hidden">
+            {renderSidebarContent(false)}
           </div>
         </div>
       )}

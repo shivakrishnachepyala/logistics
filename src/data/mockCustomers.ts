@@ -44,7 +44,7 @@ export const INITIAL_CUSTOMERS: CustomerAccount[] = [
   {
     id: 'CUST-001',
     fullName: 'Ramesh Sharma',
-    email: 'customer@veltrax.in',
+    email: 'customer@vexivon.in',
     mobile: '9811044291',
     passwordHash: DEMO_PASSWORD_HASH,
     company: 'Sharma Textiles & Garments',
@@ -55,7 +55,7 @@ export const INITIAL_CUSTOMERS: CustomerAccount[] = [
   {
     id: 'CUST-002',
     fullName: 'Priya Patel',
-    email: 'priya@veltrax.in',
+    email: 'priya@vexivon.in',
     mobile: '9825011942',
     passwordHash: DEMO_PASSWORD_HASH,
     company: 'Patel Silk & Jacquard Mills',
@@ -134,7 +134,7 @@ export const INITIAL_ADDRESSES: SavedAddress[] = [
     name: 'Priya Patel',
     company: 'Patel Silk & Jacquard Mills',
     mobile: '9825011942',
-    email: 'priya@veltrax.in',
+    email: 'priya@vexivon.in',
     houseNo: 'Plot 104',
     area: 'Ring Road Textile Market',
     landmark: 'Near Millennium Market',
@@ -277,15 +277,7 @@ export function saveCustomer(customer: CustomerAccount): void {
 export function findCustomerByEmail(email: string): CustomerAccount | undefined {
   const customers = getStoredCustomers();
   const cleanEmail = email.trim().toLowerCase();
-  const altCleanEmail = cleanEmail.includes('@veltrax.in')
-    ? cleanEmail.replace('@veltrax.in', '@freightline.in')
-    : cleanEmail.includes('@freightline.in')
-    ? cleanEmail.replace('@freightline.in', '@veltrax.in')
-    : cleanEmail;
-  return customers.find(c => {
-    const cEmail = c.email.toLowerCase();
-    return cEmail === cleanEmail || cEmail === altCleanEmail;
-  });
+  return customers.find(c => c.email.toLowerCase() === cleanEmail);
 }
 
 export function findCustomerById(id: string): CustomerAccount | undefined {

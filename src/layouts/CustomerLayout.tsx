@@ -20,7 +20,7 @@ export const CustomerLayout: React.FC = () => {
           </div>
           <div>
             <div className="font-heading font-bold text-sm text-slate-900">Restoring Customer Session...</div>
-            <div className="text-xs text-slate-500">VELTRAX Self-Service Portal</div>
+            <div className="text-xs text-slate-500">VEXIVON Self-Service Portal</div>
           </div>
         </div>
       </div>
@@ -43,6 +43,7 @@ export const CustomerLayout: React.FC = () => {
     { label: 'Book Shipment', path: '/account/book', icon: 'plus' as const },
     { label: 'Saved Addresses', path: '/account/addresses', icon: 'pin' as const },
     { label: 'Booking History', path: '/account/history', icon: 'clock' as const },
+    { label: 'Help & Knowledge', path: '/help', icon: 'help' as const },
     { label: 'My Profile', path: '/account/profile', icon: 'user' as const },
   ];
 
@@ -95,7 +96,7 @@ export const CustomerLayout: React.FC = () => {
                 </div>
                 <div>
                   <div className="font-heading font-bold text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white flex items-center gap-1 leading-tight">
-                    VELTRAX
+                    VEXIVON
                     <span className="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>
                   </div>
                   <div className="text-[11px] font-semibold tracking-wider text-orange-600 dark:text-orange-400 uppercase flex items-center gap-1.5">

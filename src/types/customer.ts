@@ -1,4 +1,4 @@
-// VELTRAX Customer Portal Type Definitions
+// VEXIVON Customer Portal Type Definitions
 
 export interface CustomerAccount {
   id: string; // e.g. "CUST-001"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getShipmentById } from '../data/mockShipments';
 import type { Shipment, DocumentItem } from '../types';
@@ -15,17 +15,57 @@ import { PriceBreakdown } from '../components/common/PriceBreakdown';
 import { calculatePriceBreakdown } from '../services/pricingService';
 import { useTranslation } from '../context/LanguageContext';
 import { formatCurrency } from '../utils/indiaHelpers';
+import { TrustBadge } from '../components/trust/TrustBadge';
+import { ContextualHelpDrawer } from '../components/help/ContextualHelpDrawer';
+import {
+  getProtectionForShipment,
+  getClaimsForShipment,
+  getCarriers,
+  getVerifiedVehicles,
+  getVerifiedDrivers,
+} from '../data/mockTrust';
 
 export const ShipmentDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { lang, t } = useTranslation();
   const [prevId, setPrevId] = useState(id);
   const [shipment, setShipment] = useState<Shipment | undefined>(() => id ? getShipmentById(id) : undefined);
-  const [activeTab, setActiveTab] = useState<'manifest' | 'route' | 'documents' | 'activity' | 'photoproof' | 'pricing'>('manifest');
+  const [activeTab, setActiveTab] = useState<'manifest' | 'trust' | 'route' | 'documents' | 'activity' | 'photoproof' | 'pricing'>('manifest');
   const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isDelayModalOpen, setIsDelayModalOpen] = useState(false);
   const [cardModalType, setCardModalType] = useState<ShipmentCardModalType | null>(null);
+  const [contextualHelpKey, setContextualHelpKey] = useState<string | null>(null);
+
+  const protection = useMemo(() => {
+    return shipment?.protection || (id ? getProtectionForShipment(id) : undefined);
+  }, [shipment, id]);
+
+  const claims = useMemo(() => {
+    return id ? getClaimsForShipment(id) : [];
+  }, [id]);
+
+  const carrier = useMemo(() => {
+    if (!shipment) return undefined;
+    const allCarriers = getCarriers();
+    return allCarriers.find(
+      (c) =>
+        c.name.toLowerCase().includes(shipment.carrier.toLowerCase()) ||
+        c.id.toLowerCase() === shipment.carrier.toLowerCase()
+    );
+  }, [shipment]);
+
+  const assignedVehicle = useMemo(() => {
+    const plate = shipment?.assignedDriver?.vehiclePlate;
+    if (!plate) return undefined;
+    return getVerifiedVehicles().find((v) => v.plateNumber === plate);
+  }, [shipment?.assignedDriver?.vehiclePlate]);
+
+  const assignedDriver = useMemo(() => {
+    const name = shipment?.assignedDriver?.name;
+    if (!name) return undefined;
+    return getVerifiedDrivers().find((d) => d.fullName.toLowerCase().includes(name.toLowerCase()));
+  }, [shipment?.assignedDriver?.name]);
 
   if (id !== prevId) {
     setPrevId(id);
@@ -337,10 +377,47 @@ export const ShipmentDetailPage: React.FC = () => {
           </div>
         )}
 
+        {/* VEXIVON TRUST & PROTECTION AUDIT CARD */}
+        <div className="bg-white dark:bg-[#1E293B] border-2 border-emerald-600/30 dark:border-emerald-500/30 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
+              <IndustrialIcon name="shield" size={20} />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-heading font-black text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  VEXIVON TRUST BEFORE TRANSPORT VERIFIED
+                </span>
+                <TrustBadge type="verified_carrier" size="sm" label="VERIFIED CARRIER" />
+                <TrustBadge type="insurance_verified" size="sm" label="INSURANCE VERIFIED" />
+                {protection && protection.status === 'confirmed' && (
+                  <TrustBadge type="protection_confirmed" size="sm" label="PROTECTION ACTIVE" />
+                )}
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Operating under strict Trust Before Transport compliance: Carrier <strong className="text-slate-900 dark:text-white">{shipment.carrier}</strong>,
+                verified vehicle <span className="font-mono text-slate-800 dark:text-slate-200 font-bold">{shipment.assignedDriver?.vehiclePlate || 'RJ-14-GA-8820'}</span>,
+                and credentialed driver <span className="font-semibold text-slate-800 dark:text-slate-200">{shipment.assignedDriver?.name || 'Virender Singh'}</span>.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('trust')}
+              className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60 rounded-lg text-xs font-bold border border-emerald-200 dark:border-emerald-800 transition-colors flex items-center gap-1.5"
+            >
+              <span>View Trust Audit</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
         {/* Navigation Tabs */}
         <div className="flex items-center gap-2 border-b-[2px] border-asphalt overflow-x-auto pb-1">
           {[
             { id: 'manifest', label: lang === 'hi' ? 'पक्की रसीद (बिल्टी)' : 'PARCEL RECEIPT (BILTY)', icon: 'file' as const },
+            { id: 'trust', label: lang === 'hi' ? 'भरोसा व सुरक्षा (Trust)' : 'TRUST & PROTECTION', icon: 'shield' as const },
             { id: 'photoproof', label: lang === 'hi' ? 'फोटो सबूत (Photo Proof)' : 'PHOTO PROOF & OTP', icon: 'camera' as const },
             { id: 'pricing', label: lang === 'hi' ? 'खर्च का हिसाब (Pricing)' : 'PRICE BREAKDOWN', icon: 'file' as const },
             { id: 'route', label: lang === 'hi' ? 'रास्ता व पड़ाव' : 'ROUTE & CHECKPOINTS', icon: 'compass' as const },
@@ -371,7 +448,7 @@ export const ShipmentDetailPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-start justify-between border-b-2 border-asphalt pb-4 mb-6 gap-4">
               <div>
                 <div className="font-heading font-black text-2xl uppercase tracking-tight text-asphalt">
-                  VELTRAX PARCEL RECEIPT & BILTY
+                  VEXIVON PARCEL RECEIPT & BILTY
                 </div>
                 <div className="text-[11px] text-steel mt-0.5">
                   GOODS TRANSPORT AGENCY CONSIGNMENT NOTE // 100% VERIFIED RECEIPT
@@ -486,7 +563,7 @@ export const ShipmentDetailPage: React.FC = () => {
               </div>
               <div className="border-[1.5px] border-asphalt p-3 bg-paper text-center shrink-0 stamp-sm">
                 <div className="font-heading font-black text-xs uppercase text-asphalt">
-                  VELTRAX CENTRAL DESK
+                  VEXIVON CENTRAL DESK
                 </div>
                 <div className="text-[9px] text-teal font-bold mt-1">
                   DIGITALLY STAMPED & VERIFIED
@@ -494,6 +571,284 @@ export const ShipmentDetailPage: React.FC = () => {
                 <div className="text-[9px] text-steel mt-0.5">
                   DATE: {shipment.dispatchedAt}
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: TRUST & PROTECTION AUDIT (TRUST BEFORE TRANSPORT) */}
+        {activeTab === 'trust' && (
+          <div className="space-y-6">
+            {/* Top Status Header */}
+            <div className="bg-chalk border-[2px] border-asphalt p-6 stamp-lg font-mono text-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-asphalt pb-4">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-heading font-black text-xs text-orange tracking-widest uppercase">
+                      VEXIVON TRUST & PROTECTION AUDIT
+                    </span>
+                    <span className="text-steel">•</span>
+                    <span className="font-mono text-xs text-steel">SHIPMENT: {shipment.id}</span>
+                  </div>
+                  <h2 className="font-heading font-black text-xl uppercase text-asphalt mt-1">
+                    Trust Before Transport Compliance Record
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <TrustBadge type="eligibility_passed" size="md" label="DISPATCH COMPLIANCE PASSED" />
+                  <TrustBadge type="insurance_verified" size="md" label="INSURANCE SEALED" />
+                </div>
+              </div>
+
+              <p className="text-steel font-body text-xs leading-relaxed">
+                Under the VEXIVON Trust Before Transport protocol, no shipment is eligible for dispatch until the carrier, assigned vehicle, and assigned driver pass independent compliance checks against official registries and valid insurance policies.
+              </p>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-orange/10 border border-orange/30 rounded-lg text-xs gap-2">
+                <div className="flex items-center gap-2">
+                  <IndustrialIcon name="help" className="w-4 h-4 text-orange" />
+                  <span className="font-semibold text-asphalt dark:text-white">Have questions about Cargo Shield claims or transit liability?</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setContextualHelpKey('cargo_damage')}
+                  className="font-bold text-orange hover:underline text-xs shrink-0"
+                >
+                  Read Protection & Claims FAQ →
+                </button>
+              </div>
+
+              {/* 4 Compliance Columns */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+                {/* 1. Carrier Compliance */}
+                <div className="bg-paper border border-steel-border p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-steel-border pb-2">
+                    <span className="font-heading font-bold uppercase text-[11px] text-steel">
+                      1. CARRIER VERIFICATION
+                    </span>
+                    <TrustBadge type="verified_carrier" size="sm" label="VERIFIED" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-asphalt text-sm">
+                      {carrier?.name || shipment.carrier}
+                    </div>
+                    <div className="text-[11px] text-steel mt-0.5">
+                      GSTIN: {carrier?.gstin || '08AABCT3921Q1ZU'}
+                    </div>
+                    <div className="text-[10px] text-steel uppercase mt-0.5">
+                      {carrier?.carrierType === 'in_house' ? 'In-House Fleet' : '3PL Partner'} • {carrier?.businessType || 'Private Limited'}
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-steel-border/60 text-[11px] space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-steel">Trust Risk Score:</span>
+                      <span className="font-bold text-teal">{carrier?.riskScore || 96} / 100</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Verified Fleet:</span>
+                      <span className="font-bold text-asphalt">{carrier?.fleetSize || 24} Units</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Audit Standing:</span>
+                      <span className="font-bold text-emerald-600">Compliant</span>
+                    </div>
+                  </div>
+                  <Link
+                    to="/manager/carriers"
+                    className="block text-center py-1.5 bg-chalk hover:bg-white border border-asphalt text-asphalt font-heading font-bold text-[10px] uppercase transition-colors"
+                  >
+                    View Carrier Trust Profile →
+                  </Link>
+                </div>
+
+                {/* 2. Vehicle Verification */}
+                <div className="bg-paper border border-steel-border p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-steel-border pb-2">
+                    <span className="font-heading font-bold uppercase text-[11px] text-steel">
+                      2. VEHICLE COMPLIANCE
+                    </span>
+                    <TrustBadge type="verified_vehicle" size="sm" label="VERIFIED" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-asphalt text-sm font-mono">
+                      {assignedVehicle?.plateNumber || shipment.assignedDriver?.vehiclePlate || 'RJ-14-GA-8820'}
+                    </div>
+                    <div className="text-[11px] text-steel mt-0.5">
+                      {assignedVehicle?.makeModel || 'Tata Signa 4825.TK Heavy Freight'}
+                    </div>
+                    <div className="text-[10px] text-steel uppercase mt-0.5">
+                      {assignedVehicle?.type || 'Multi-Axle Container Truck'}
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-steel-border/60 text-[11px] space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-steel">Payload Capacity:</span>
+                      <span className="font-bold text-asphalt">
+                        {assignedVehicle?.capacityKg?.toLocaleString() || '14,500'} KG
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Fitness Valid:</span>
+                      <span className="font-mono text-asphalt">{assignedVehicle?.fitnessExpiry || '2027-08-15'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">PUC Valid:</span>
+                      <span className="font-mono text-asphalt">{assignedVehicle?.pucExpiry || '2027-02-10'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Motor Insurance:</span>
+                      <span className="font-mono text-emerald-600 font-bold">{assignedVehicle?.motorInsuranceExpiry || '2027-05-30'}</span>
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-teal font-bold pt-1">
+                    ✓ Capacity check: {shipment.cargo.weightKg.toLocaleString()} KG fits within payload
+                  </div>
+                </div>
+
+                {/* 3. Driver Verification */}
+                <div className="bg-paper border border-steel-border p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-steel-border pb-2">
+                    <span className="font-heading font-bold uppercase text-[11px] text-steel">
+                      3. DRIVER CREDENTIALS
+                    </span>
+                    <TrustBadge type="verified_driver" size="sm" label="VERIFIED" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-asphalt text-sm">
+                      {assignedDriver?.fullName || shipment.assignedDriver?.name || 'Virender Singh'}
+                    </div>
+                    <div className="text-[11px] text-steel font-mono mt-0.5">
+                      DL: {assignedDriver?.drivingLicenseNumber || 'RJ-142018009214'}
+                    </div>
+                    <div className="text-[10px] text-steel mt-0.5">
+                      Aadhaar: {assignedDriver?.identityNumberMasked || '•••• •••• 9924'}
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-steel-border/60 text-[11px] space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-steel">DL Category:</span>
+                      <span className="font-bold text-asphalt">{assignedDriver?.licenseCategory || 'HMV Commercial'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">DL Validity:</span>
+                      <span className="font-mono text-asphalt">{assignedDriver?.licenseValidity || '2029-04-18'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Background Check:</span>
+                      <span className="font-bold text-teal uppercase">{assignedDriver?.backgroundCheckStatus || 'cleared'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Verification Source:</span>
+                      <span className="text-[10px] text-steel">Parivahan NSDL</span>
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-teal font-bold pt-1">
+                    ✓ Commercial transport license verified active
+                  </div>
+                </div>
+
+                {/* 4. Shipment Cargo Protection */}
+                <div className="bg-paper border border-steel-border p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-steel-border pb-2">
+                    <span className="font-heading font-bold uppercase text-[11px] text-steel">
+                      4. FREIGHT PROTECTION
+                    </span>
+                    <TrustBadge type="protection_confirmed" size="sm" label="SEALED" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-asphalt text-sm">
+                      {protection?.tierName || 'VEXIVON All-Risk Cargo Shield'}
+                    </div>
+                    <div className="text-[11px] text-steel font-mono mt-0.5">
+                      Cert #{protection?.certificateNumber || `PRT-2026-${shipment.id.slice(-4)}`}
+                    </div>
+                    <div className="text-[10px] text-steel uppercase mt-0.5">
+                      Provider: {protection?.provider || 'ICICI Lombard General'}
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-steel-border/60 text-[11px] space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-steel">Declared Value:</span>
+                      <span className="font-bold text-asphalt">
+                        {formatCurrency(protection?.declaredValueInr || shipment.cargo.declaredValueInr || 485000)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Protection Limit:</span>
+                      <span className="font-bold text-asphalt">
+                        ₹{((protection?.coverageAmountInr || 2500000) / 100000).toFixed(0)} Lakh
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Deductible:</span>
+                      <span className="font-mono text-asphalt">₹{(protection?.deductibleInr || 2500).toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-steel">Status:</span>
+                      <span className="font-bold text-teal uppercase">{protection?.status || 'confirmed'}</span>
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-teal font-bold pt-1">
+                    ✓ All-risk transit protection active & guaranteed
+                  </div>
+                </div>
+              </div>
+
+              {/* Incidents & Claims History for this shipment */}
+              <div className="pt-4 border-t border-asphalt space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-heading font-bold text-sm uppercase text-asphalt">
+                    Incidents & Claims Traceability Log
+                  </h3>
+                  <Link
+                    to="/manager/incidents"
+                    className="font-heading font-bold text-xs text-orange hover:underline uppercase"
+                  >
+                    Manage Incidents & Claims →
+                  </Link>
+                </div>
+
+                {claims.length > 0 ? (
+                  <div className="border border-steel-border bg-paper p-4 space-y-2">
+                    {claims.map((clm) => (
+                      <div key={clm.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 bg-chalk border border-steel-border text-xs">
+                        <div>
+                          <div className="font-bold text-asphalt">
+                            Claim #{clm.claimReference} • {clm.claimType.replace('_', ' ').toUpperCase()}
+                          </div>
+                          <div className="text-steel text-[11px]">
+                            Filed on {clm.submittedAt} • Amount: ₹{clm.claimedAmountInr.toLocaleString()}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-800">
+                            {clm.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="border border-emerald-300 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/20 p-4 rounded text-xs flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <IndustrialIcon name="check" size={16} className="text-emerald-600" />
+                      <div>
+                        <div className="font-bold text-emerald-900 dark:text-emerald-200">
+                          Zero Operational Incidents or Claims Reported
+                        </div>
+                        <div className="text-emerald-700 dark:text-emerald-400 text-[11px]">
+                          This consignment is proceeding in full compliance with VEXIVON Safe Transit specifications.
+                        </div>
+                      </div>
+                    </div>
+                    <Link
+                      to="/manager/incidents"
+                      className="px-3 py-1 bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 rounded text-emerald-800 dark:text-emerald-200 font-bold text-[11px]"
+                    >
+                      Report Incident
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -590,7 +945,7 @@ export const ShipmentDetailPage: React.FC = () => {
                     <div>SEAL NUMBER: {shipment.cargo.sealNumber}</div>
                     <div>PAYMENT: {shipment.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Paid Online (UPI)'}</div>
                     <div className="text-steel text-[10px] pt-2 border-t border-steel-border">
-                      Digitally verified copy on VELTRAX Central Transport Network.
+                      Digitally verified copy on VEXIVON Central Transport Network.
                     </div>
                   </div>
 
@@ -696,6 +1051,15 @@ export const ShipmentDetailPage: React.FC = () => {
           isOpen={Boolean(cardModalType)}
           onClose={() => setCardModalType(null)}
           shipment={shipment}
+        />
+
+        {/* Contextual Knowledge Base Drawer */}
+        <ContextualHelpDrawer
+          isOpen={!!contextualHelpKey}
+          onClose={() => setContextualHelpKey(null)}
+          triggerKey={contextualHelpKey || undefined}
+          title="Cargo Protection & Claims Guide"
+          referenceId={shipment?.id}
         />
 
       </div>

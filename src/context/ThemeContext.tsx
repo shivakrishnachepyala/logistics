@@ -11,7 +11,7 @@ interface ThemeContextType {
   isDark: boolean;
 }
 
-const THEME_STORAGE_KEY = 'veltrax_theme';
+const THEME_STORAGE_KEY = 'vexivon_theme';
 const LEGACY_STORAGE_KEY = 'freightline_theme';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -61,7 +61,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       localStorage.setItem(THEME_STORAGE_KEY, newTheme);
       localStorage.setItem(LEGACY_STORAGE_KEY, newTheme);
-      window.dispatchEvent(new CustomEvent('veltrax_theme_change', { detail: newTheme }));
+      window.dispatchEvent(new CustomEvent('vexivon_theme_change', { detail: newTheme }));
     } catch {
       // Storage unavailable fallback
     }

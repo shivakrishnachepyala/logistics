@@ -69,7 +69,7 @@ export const CustomerReceiptModal: React.FC<CustomerReceiptModalProps> = ({
   const handleSimulatedDownload = () => {
     const receiptText = `
 ================================================================================
-VELTRAX LOGISTICS MANAGEMENT SYSTEM
+VEXIVON LOGISTICS MANAGEMENT SYSTEM
 OFFICIAL ELECTRONIC LORRY RECEIPT (e-LR / BILTY)
 LR Consignment Number: ${lrNumber}
 Tracking Number: ${trackingNumber}
@@ -101,7 +101,7 @@ TOTAL AMOUNT PAYABLE:   Rs. ${totalAmount.toLocaleString('en-IN')}
 Payment Mode: ${paymentMethod} | Status: ${paymentStatus}
 Consignee Delivery OTP: ${deliveryOtp}
 ================================================================================
-Generated via VELTRAX Customer Self-Service Portal
+Generated via VEXIVON Customer Self-Service Portal
 Statutory copy issued under Carriage by Road Act 2007
 ================================================================================
     `.trim();
@@ -110,7 +110,7 @@ Statutory copy issued under Carriage by Road Act 2007
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `VELTRAX_eLR_${lrNumber}.txt`;
+    link.download = `VEXIVON_eLR_${lrNumber}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -174,12 +174,12 @@ Statutory copy issued under Carriage by Road Act 2007
                   V
                 </div>
                 <span className="font-black text-xl tracking-tight text-slate-900">
-                  VELTRAX LOGISTICS
+                  VEXIVON LOGISTICS
                 </span>
               </div>
               <div className="text-[11px] text-slate-500 mt-2 space-y-0.5">
                 <div>National Express Freight & Multimodal Logistics Network</div>
-                <div>Customer Helpdesk: 1800-266-8829 • support@veltrax.in • WhatsApp: +91 6303766064</div>
+                <div>Customer Helpdesk: 1800-266-8829 • support@vexivon.in • WhatsApp: +91 6303766064</div>
                 <div className="font-mono">GSTIN: 07AAACF8829F1Z4 • PAN: AAACF8829F</div>
               </div>
             </div>
@@ -339,7 +339,7 @@ Statutory copy issued under Carriage by Road Act 2007
               <strong>Notice:</strong> This document is an electronic consignment note generated under Section 9 of the Carriage by Road Act 2007 and Central Motor Vehicles Rules. Goods accepted under standard carrier terms of carriage. Goods insured up to declared value.
             </p>
             <p>
-              VELTRAX India Logistics Ltd. • Registered Office: Barakhamba Road, Connaught Place, New Delhi 110001.
+              VEXIVON India Logistics Technologies Ltd. • Registered Office: Barakhamba Road, Connaught Place, New Delhi 110001.
             </p>
           </div>
         </div>

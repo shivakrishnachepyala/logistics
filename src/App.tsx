@@ -44,6 +44,15 @@ const BranchManagementPage = lazy(() => import('./pages/BranchManagementPage').t
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
 const ShipmentDetailPage = lazy(() => import('./pages/ShipmentDetailPage').then(m => ({ default: m.ShipmentDetailPage })));
 
+// Trust & Protection Enterprise Lazy Routes
+const TrustSafetyDashboardPage = lazy(() => import('./pages/TrustSafetyDashboardPage').then(m => ({ default: m.TrustSafetyDashboardPage })));
+const CarrierTrustProfilePage = lazy(() => import('./pages/CarrierTrustProfilePage').then(m => ({ default: m.CarrierTrustProfilePage })));
+const IncidentsClaimsPage = lazy(() => import('./pages/IncidentsClaimsPage').then(m => ({ default: m.IncidentsClaimsPage })));
+
+// Knowledge Base & Help Center Lazy Routes
+const HelpCenterPage = lazy(() => import('./pages/HelpCenterPage').then(m => ({ default: m.HelpCenterPage })));
+const AdminFaqManagementPage = lazy(() => import('./pages/AdminFaqManagementPage').then(m => ({ default: m.AdminFaqManagementPage })));
+
 // Scroll to top helper on route change
 function ScrollToTop() {
   const { pathname, search } = useLocation();
@@ -63,7 +72,7 @@ function RouteLoadingFallback() {
         </div>
         <div>
           <div className="font-heading font-bold text-sm tracking-tight text-slate-900">
-            VELTRAX ENTERPRISE LMS
+            VEXIVON ENTERPRISE LMS
           </div>
           <div className="text-slate-500 text-xs mt-0.5">
             Loading operational manifest & logistics telemetry...
@@ -79,7 +88,7 @@ function LegacyShipmentRedirect() {
   const { id } = useParams();
   const isManager = typeof window !== 'undefined' && (() => {
     try {
-      const stored = localStorage.getItem('veltrax_manager_auth') || localStorage.getItem('freightline_manager_auth');
+      const stored = localStorage.getItem('vexivon_manager_auth');
       return stored ? JSON.parse(stored)?.isAuthenticated : false;
     } catch {
       return false;
@@ -110,6 +119,7 @@ function App() {
                   <Route path="/r/:id" element={<ReceiverPortalPage />} />
                   <Route path="/create" element={<CreateShipmentPage />} />
                   <Route path="/receipt/:id" element={<ParcelReceiptPage />} />
+                  <Route path="/help" element={<HelpCenterPage />} />
                 </Route>
 
                 {/* 2. Customer Portal Auth Routes */}
@@ -125,6 +135,7 @@ function App() {
                   <Route path="history" element={<CustomerBookingHistoryPage />} />
                   <Route path="profile" element={<CustomerProfilePage />} />
                   <Route path="receipt/:id" element={<ParcelReceiptPage />} />
+                  <Route path="help" element={<HelpCenterPage />} />
                 </Route>
 
                 {/* 4. Manager Portal Simulated Login */}
@@ -148,6 +159,11 @@ function App() {
                   <Route path="reports" element={<Navigate to="/manager/analytics" replace />} />
                   <Route path="branches" element={<BranchManagementPage />} />
                   <Route path="settings" element={<SettingsPage />} />
+                  <Route path="trust" element={<TrustSafetyDashboardPage />} />
+                  <Route path="carriers" element={<CarrierTrustProfilePage />} />
+                  <Route path="incidents" element={<IncidentsClaimsPage />} />
+                  <Route path="help" element={<HelpCenterPage />} />
+                  <Route path="help/manage" element={<AdminFaqManagementPage />} />
                 </Route>
 
                 {/* 6. Backward Compatibility Redirects (Old Operational Routes -> New /manager Routes) */}
@@ -164,6 +180,10 @@ function App() {
                 <Route path="/analytics" element={<Navigate to="/manager/analytics" replace />} />
                 <Route path="/branches" element={<Navigate to="/manager/branches" replace />} />
                 <Route path="/settings" element={<Navigate to="/manager/settings" replace />} />
+                <Route path="/trust" element={<Navigate to="/manager/trust" replace />} />
+                <Route path="/carriers" element={<Navigate to="/manager/carriers" replace />} />
+                <Route path="/incidents" element={<Navigate to="/manager/incidents" replace />} />
+                <Route path="/help/manage" element={<Navigate to="/manager/help/manage" replace />} />
 
                 {/* 7. Fallback to Public Homepage */}
                 <Route path="*" element={<Navigate to="/" replace />} />
