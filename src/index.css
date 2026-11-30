@@ -418,6 +418,27 @@ html.dark, html.dark body {
   background: #E4501D;
 }
 
+.dark ::-webkit-scrollbar-track {
+  background: #0B1220;
+  border-left: 1px solid #1E293B;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #F97316;
+}
+
+.manager-workspace {
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+  overscroll-behavior-y: contain;
+}
+.dark .manager-workspace {
+  scrollbar-color: #334155 #070D18;
+}
+
 /* Print / PDF Bilty Consignment Note Export Styles */
 @media print {
   body {

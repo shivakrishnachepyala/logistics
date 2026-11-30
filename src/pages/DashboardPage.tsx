@@ -162,33 +162,33 @@ export const DashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 min-w-0 w-full">
       {/* 1. Executive Operations Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[#1E293B] p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-heading font-bold text-slate-900 dark:text-white tracking-tight">
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-heading font-bold text-slate-900 dark:text-white tracking-tight">
               Executive Logistics Command Center
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               Live Telemetry
             </span>
           </div>
-          <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1 flex items-center gap-2 flex-wrap">
+          <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5 flex items-center gap-2 flex-wrap">
             <span>
               Real-time multi-modal freight monitoring, SLA tracking, and dispatch coordination for{' '}
               <strong className="text-slate-700 dark:text-slate-200 font-semibold">{BRANCH_NAMES[branch]?.city || branchLabel}</strong>.
             </span>
-            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold font-mono uppercase bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
               Role: {role}
             </span>
           </p>
         </div>
 
-        <div className="flex items-center flex-wrap gap-2.5">
-          <div className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-2">
-            <AppIcon name="clock" size={14} className="text-slate-400" />
+        <div className="flex items-center flex-wrap gap-2">
+          <div className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+            <AppIcon name="clock" size={13} className="text-slate-400" />
             <span>Synced: <strong className="text-slate-700 dark:text-slate-200 font-mono">{lastSynced}</strong></span>
             <button
               onClick={() => {
@@ -197,33 +197,33 @@ export const DashboardPage: React.FC = () => {
                 setLastSynced(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
               }}
               title="Refresh live data"
-              className="text-slate-400 hover:text-orange-600 transition-colors"
+              className="text-slate-400 hover:text-orange-600 transition-colors ml-0.5"
             >
-              <AppIcon name="refresh" size={13} />
+              <AppIcon name="refresh" size={12} />
             </button>
           </div>
 
           <Link
             to="/tracking"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors"
           >
-            <AppIcon name="tracking" size={14} className="text-slate-500 dark:text-slate-400" />
+            <AppIcon name="tracking" size={13} className="text-slate-500 dark:text-slate-400" />
             <span>Live Radar</span>
           </Link>
 
           <Link
             to="/transport-assignment"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors"
           >
-            <AppIcon name="transport" size={14} className="text-slate-500 dark:text-slate-400" />
+            <AppIcon name="transport" size={13} className="text-slate-500 dark:text-slate-400" />
             <span>Assign Transport</span>
           </Link>
 
           <Link
             to="/create"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-sm transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-xs transition-colors"
           >
-            <AppIcon name="plus" size={14} />
+            <AppIcon name="plus" size={13} />
             <span>New Consignment</span>
           </Link>
         </div>
@@ -231,23 +231,23 @@ export const DashboardPage: React.FC = () => {
 
       {/* 2. Critical Delivery Exceptions / Alert Center (Conditional) */}
       {delayedShipments.length > 0 && (
-        <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-700/60 rounded-xl p-4 sm:p-5 text-amber-900 dark:text-amber-200 shadow-saas-sm">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-                <AppIcon name="alert" size={18} />
+        <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-700/60 rounded-xl p-3 sm:p-3.5 text-amber-900 dark:text-amber-200 shadow-saas-sm">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <AppIcon name="alert" size={15} />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-heading font-bold text-sm text-amber-950 dark:text-amber-100">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-heading font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100 truncate">
                     Active Delivery Exception: {delayedShipments.length} Consignment Affected
                   </h3>
-                  <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-amber-200 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 uppercase tracking-wide">
+                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-200 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 uppercase tracking-wide">
                     Action Recommended
                   </span>
                 </div>
-                <p className="text-xs text-amber-800 dark:text-amber-300 mt-1 max-w-2xl">
-                  Consignment <strong className="font-mono text-amber-950 dark:text-amber-100">{delayedShipments[0].id}</strong> ({delayedShipments[0].originHub} → {delayedShipments[0].destinationHub}) is flagged delayed: {delayedShipments[0].delayInfo?.reason || 'Heavy monsoon waterlogging along highway'}. Revised ETA: {delayedShipments[0].delayInfo?.revisedEta || delayedShipments[0].eta}.
+                <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5 truncate max-w-2xl">
+                  Consignment <strong className="font-mono text-amber-950 dark:text-amber-100">{delayedShipments[0].id}</strong> ({delayedShipments[0].originHub} → {delayedShipments[0].destinationHub}) flagged: {delayedShipments[0].delayInfo?.reason || 'Monsoon weather delay'}. Revised ETA: {delayedShipments[0].delayInfo?.revisedEta || delayedShipments[0].eta}.
                 </p>
               </div>
             </div>
@@ -255,13 +255,13 @@ export const DashboardPage: React.FC = () => {
             <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
               <Link
                 to={`/manager/shipment/${delayedShipments[0].id}`}
-                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
+                className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
               >
                 Inspect Manifest
               </Link>
               <Link
                 to={`/tracking?id=${delayedShipments[0].id}`}
-                className="px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/60 text-xs font-semibold rounded-lg transition-colors"
+                className="px-2.5 py-1 bg-white dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/60 text-xs font-semibold rounded-lg transition-colors"
               >
                 View on Map
               </Link>
@@ -271,22 +271,22 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {/* 3. Operational KPI Metrics Cards (8 Grid Metrics) */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-3.5 [&>*]:min-w-0">
         {/* Metric 1: Active Consignments */}
-        <div className="bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider">Active Freight</span>
-            <div className="w-7 h-7 rounded-lg bg-navy-50 dark:bg-slate-800 text-navy-700 dark:text-slate-200 flex items-center justify-center">
-              <AppIcon name="shipments" size={15} />
+        <div className="bg-white dark:bg-[#1E293B] p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider truncate">Active Freight</span>
+            <div className="w-6 h-6 rounded-md bg-navy-50 dark:bg-slate-800 text-navy-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+              <AppIcon name="shipments" size={13} />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-heading font-black text-slate-900 dark:text-white">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-xl sm:text-2xl font-heading font-black text-slate-900 dark:text-white leading-tight">
               {metrics.activeTotal}
             </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">consignments</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">consignments</span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-t border-slate-100 dark:border-slate-700/60 pt-2">
+          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-t border-slate-100 dark:border-slate-700/60 pt-1.5 leading-tight truncate">
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{metrics.inTransit} in-transit</span>
             <span>•</span>
             <span className="text-slate-400">{metrics.pending} pending</span>
@@ -294,157 +294,157 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Metric 2: In-Transit Now */}
-        <div className="bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider">In-Transit Radar</span>
-            <div className="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-300 flex items-center justify-center">
-              <AppIcon name="tracking" size={15} />
+        <div className="bg-white dark:bg-[#1E293B] p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider truncate">In-Transit Radar</span>
+            <div className="w-6 h-6 rounded-md bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
+              <AppIcon name="tracking" size={13} />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-heading font-black text-slate-900 dark:text-white">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-xl sm:text-2xl font-heading font-black text-slate-900 dark:text-white leading-tight">
               {metrics.inTransit}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-600 dark:text-sky-400">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
               Live Telemetry
             </span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-2">
-            Moving across road, rail, air & sea lanes
+          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-1.5 leading-tight truncate">
+            Moving road, rail, air & sea
           </div>
         </div>
 
         {/* Metric 3: Pending Fleet Assignment */}
-        <div className="bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider">Pending Dispatch</span>
-            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${metrics.pending > 0 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' : 'bg-slate-50 dark:bg-slate-800 text-slate-400'}`}>
-              <AppIcon name="transport" size={15} />
+        <div className="bg-white dark:bg-[#1E293B] p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider truncate">Pending Dispatch</span>
+            <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${metrics.pending > 0 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' : 'bg-slate-50 dark:bg-slate-800 text-slate-400'}`}>
+              <AppIcon name="transport" size={13} />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className={`text-2xl sm:text-3xl font-heading font-black ${metrics.pending > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
+          <div className="flex items-baseline gap-1.5">
+            <span className={`text-xl sm:text-2xl font-heading font-black leading-tight ${metrics.pending > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
               {metrics.pending}
             </span>
             {metrics.pending > 0 ? (
-              <Link to="/transport-assignment" className="text-[11px] text-amber-700 dark:text-amber-300 underline font-semibold">
+              <Link to="/transport-assignment" className="text-[10px] text-amber-700 dark:text-amber-300 underline font-semibold">
                 Needs Carrier
               </Link>
             ) : (
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Queue clear</span>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Queue clear</span>
             )}
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-2">
-            Awaiting vehicle/driver allocation
+          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-1.5 leading-tight truncate">
+            Awaiting allocation
           </div>
         </div>
 
         {/* Metric 4: On-Time SLA Rate */}
-        <div className="bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider">On-Time SLA</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
-              <AppIcon name="shield" size={15} />
+        <div className="bg-white dark:bg-[#1E293B] p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider truncate">On-Time SLA</span>
+            <div className="w-6 h-6 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <AppIcon name="shield" size={13} />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-heading font-black text-slate-900 dark:text-white">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-xl sm:text-2xl font-heading font-black text-slate-900 dark:text-white leading-tight">
               {metrics.onTimeRate}%
             </span>
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Target &gt;95%</span>
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Target &gt;95%</span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-2">
+          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-1.5 leading-tight truncate">
             {metrics.delayed > 0 ? `${metrics.delayed} delay reported` : 'All deliveries on schedule'}
           </div>
         </div>
 
         {/* Metric 5: Delivered Successfully */}
-        <div className="bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider">Delivered</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
-              <AppIcon name="check-circle" size={15} />
+        <div className="bg-white dark:bg-[#1E293B] p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider truncate">Delivered</span>
+            <div className="w-6 h-6 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <AppIcon name="check-circle" size={13} />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-heading font-black text-slate-900 dark:text-white">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-xl sm:text-2xl font-heading font-black text-slate-900 dark:text-white leading-tight">
               {metrics.delivered}
             </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">with OTP verified</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">with OTP verified</span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-2">
-            Full digital proof-of-delivery logged
+          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-1.5 leading-tight truncate">
+            Full digital POD logged
           </div>
         </div>
 
         {/* Metric 6: Active Fleet & Drivers */}
-        <div className="bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider">Fleet En-Route</span>
-            <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-300 flex items-center justify-center">
-              <AppIcon name="truck" size={15} />
+        <div className="bg-white dark:bg-[#1E293B] p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider truncate">Fleet En-Route</span>
+            <div className="w-6 h-6 rounded-md bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0">
+              <AppIcon name="truck" size={13} />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-heading font-black text-slate-900 dark:text-white">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-xl sm:text-2xl font-heading font-black text-slate-900 dark:text-white leading-tight">
               {metrics.activeVehicles}
             </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">active units</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">active units</span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-2">
+          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-1.5 leading-tight truncate">
             In-house fleet + partner 3PLs
           </div>
         </div>
 
         {/* Metric 7: Total Tonnage */}
-        <div className="bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider">Freight Tonnage</span>
-            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-300 flex items-center justify-center">
-              <AppIcon name="ship" size={15} />
+        <div className="bg-white dark:bg-[#1E293B] p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider truncate">Freight Tonnage</span>
+            <div className="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0">
+              <AppIcon name="ship" size={13} />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-heading font-black text-slate-900 dark:text-white">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-xl sm:text-2xl font-heading font-black text-slate-900 dark:text-white leading-tight">
               {metrics.tonnage}
             </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">Metric Tonnes</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">Metric Tonnes</span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-2">
-            Total active manifested weight
+          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-1.5 leading-tight truncate">
+            Total manifested weight
           </div>
         </div>
 
         {/* Metric 8: Active Exceptions */}
-        <div className="bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider">Transit Exceptions</span>
-            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${metrics.delayed > 0 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' : 'bg-slate-50 dark:bg-slate-800 text-slate-400'}`}>
-              <AppIcon name="alert" size={15} />
+        <div className="bg-white dark:bg-[#1E293B] p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider truncate">Transit Exceptions</span>
+            <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${metrics.delayed > 0 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' : 'bg-slate-50 dark:bg-slate-800 text-slate-400'}`}>
+              <AppIcon name="alert" size={13} />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className={`text-2xl sm:text-3xl font-heading font-black ${metrics.delayed > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
+          <div className="flex items-baseline gap-1.5">
+            <span className={`text-xl sm:text-2xl font-heading font-black leading-tight ${metrics.delayed > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
               {metrics.delayed}
             </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">alerts</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">alerts</span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-2">
+          <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/60 pt-1.5 leading-tight truncate">
             {metrics.delayed > 0 ? 'Monitor delay log & ETA' : 'Normal transit conditions'}
           </div>
         </div>
       </div>
 
       {/* 4. Visual Analytics: Velocity Trends & Multimodal Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
         {/* Left: Dispatch Velocity & Trend (Interactive Dynamic Chart) */}
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 min-w-0">
           <FreightVolumeVelocityChart />
         </div>
 
         {/* Right: Modal Split Distribution */}
-        <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center justify-between mb-2">
               <h2 className="font-heading font-bold text-sm sm:text-base text-slate-900 dark:text-white">
@@ -497,9 +497,9 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* 5. Transit Corridors Health & Operational Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
         {/* Left: Strategic Freight Corridors */}
-        <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm">
+        <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm min-w-0">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-heading font-bold text-sm sm:text-base text-slate-900 dark:text-white">
@@ -552,7 +552,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Right: Hub Network Operations Table */}
-        <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm">
+        <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm min-w-0">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-heading font-bold text-sm sm:text-base text-slate-900 dark:text-white">
@@ -612,7 +612,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* 6. Live Operational Activity Stream */}
-      <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm">
+      <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-saas-sm min-w-0">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></div>

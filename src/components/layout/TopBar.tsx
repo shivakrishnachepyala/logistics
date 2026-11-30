@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppIcon } from '../common/AppIcon';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { useEnterprise, BRANCH_NAMES, type BranchId } from '../../context/EnterpriseContext';
+import { getManagerSession, clearManagerSession } from '../../utils/managerAuth';
 
 interface TopBarProps {
   onToggleSidebar?: () => void;
@@ -70,9 +71,9 @@ export const TopBar: React.FC<TopBarProps> = ({
   ];
 
   return (
-    <header className="h-16 bg-white dark:bg-[#1E293B] border-b border-slate-200 dark:border-slate-700/80 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20 shadow-saas-sm transition-colors">
+    <header className="h-16 shrink-0 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4 z-20 shadow-xs transition-colors">
       {/* Left: Sidebar Toggle & Global Search */}
-      <div className="flex items-center gap-3 flex-1 max-w-xl">
+      <div className="flex items-center gap-3 flex-1 max-w-xl min-w-0">
         {/* Mobile Hamburger */}
         <button
           type="button"
@@ -84,17 +85,17 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
 
         {/* Global Search Bar */}
-        <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md hidden sm:block">
+        <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-xs lg:max-w-sm hidden sm:block">
           <div className="relative">
             <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               <AppIcon name="search" size={16} />
             </span>
             <input
               type="text"
-              placeholder="Search by Consignment ID (e.g. FLX-8829-JPR)..."
+              placeholder="Search Consignment ID (e.g. FLX-8829)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-16 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
+              className="w-full pl-9 pr-14 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
             />
             <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
               <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono text-slate-400 dark:text-slate-400 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded shadow-2xs">
@@ -106,7 +107,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       {/* Right: Hub Selector, Theme Toggle, Notifications & User Menu */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {/* Hub / Branch Selector */}
         <div className="relative flex items-center">
           <label htmlFor="hub-select" className="sr-only">
@@ -184,82 +185,94 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {/* User Profile Avatar & Dropdown */}
         <div className="relative" ref={profileRef}>
-          <button
-            type="button"
-            onClick={() => setProfileOpen(!profileOpen)}
-            className="flex items-center gap-2.5 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left"
-            aria-label="User account menu"
-          >
-            <div className="w-8 h-8 rounded-full bg-navy-900 text-white flex items-center justify-center font-heading font-bold text-xs ring-2 ring-slate-100 dark:ring-slate-700">
-              SK
-            </div>
-            <div className="hidden lg:flex flex-col">
-              <span className="text-xs font-bold text-slate-900 dark:text-white leading-none">Shiva K.</span>
-              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Fleet Admin</span>
-            </div>
-            <AppIcon name="chevron-down" size={14} className="text-slate-400 hidden lg:inline" />
-          </button>
+          {(() => {
+            const manager = getManagerSession();
+            const displayName = manager?.email.split('@')[0].toUpperCase() || 'ADMIN';
+            const initials = displayName.slice(0, 2);
+            const roleName = manager?.role || 'Fleet Administrator';
+            const email = manager?.email || 'admin@vexivon.in';
 
-          {profileOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl shadow-saas-lg z-50 py-1 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60">
-                <p className="text-xs font-semibold text-slate-900 dark:text-white">Shiva Krishna</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">chepyalashivakrishna@gmail.com</p>
-                <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-bold text-orange-700 dark:text-orange-400 bg-orange-100 dark:bg-orange-950/40 rounded-full">
-                  System Administrator
-                </span>
-              </div>
-              <div className="py-1">
+            return (
+              <>
                 <button
                   type="button"
-                  onClick={() => {
-                    setProfileOpen(false);
-                    navigate('/manager/settings');
-                  }}
-                  className="w-full px-4 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  className="flex items-center gap-2.5 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left"
+                  aria-label="User account menu"
                 >
-                  <AppIcon name="settings" size={14} className="text-slate-400" />
-                  Account Settings
+                  <div className="w-8 h-8 rounded-full bg-navy-900 text-white flex items-center justify-center font-heading font-bold text-xs ring-2 ring-slate-100 dark:ring-slate-700">
+                    {initials}
+                  </div>
+                  <div className="hidden lg:flex flex-col">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white leading-none">{displayName}</span>
+                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">{roleName}</span>
+                  </div>
+                  <AppIcon name="chevron-down" size={14} className="text-slate-400 hidden lg:inline" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProfileOpen(false);
-                    navigate('/manager/branches');
-                  }}
-                  className="w-full px-4 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
-                >
-                  <AppIcon name="branches" size={14} className="text-slate-400" />
-                  {BRANCH_NAMES[branch]?.name || 'Branch Locations'}
-                </button>
-              </div>
-              <div className="border-t border-slate-100 dark:border-slate-700/80 py-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProfileOpen(false);
-                    navigate('/');
-                  }}
-                  className="w-full px-4 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
-                >
-                  <AppIcon name="external-link" size={14} className="text-slate-400" />
-                  Go to Public Portal
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProfileOpen(false);
-                    localStorage.removeItem('freightline_manager_auth');
-                    navigate('/manager/login');
-                  }}
-                  className="w-full px-4 py-2 text-left text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2"
-                >
-                  <AppIcon name="log-out" size={14} className="text-rose-500" />
-                  Sign Out / Lock Terminal
-                </button>
-              </div>
-            </div>
-          )}
+
+                {profileOpen && (
+                  <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl shadow-saas-lg z-50 py-1 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{displayName}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{email}</p>
+                      <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-bold text-orange-700 dark:text-orange-400 bg-orange-100 dark:bg-orange-950/40 rounded-full">
+                        {roleName}
+                      </span>
+                    </div>
+                    <div className="py-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          navigate('/manager/settings');
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                      >
+                        <AppIcon name="settings" size={14} className="text-slate-400" />
+                        Account Settings
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          navigate('/manager/branches');
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                      >
+                        <AppIcon name="branches" size={14} className="text-slate-400" />
+                        {BRANCH_NAMES[branch]?.name || 'Branch Locations'}
+                      </button>
+                    </div>
+                    <div className="border-t border-slate-100 dark:border-slate-700/80 py-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          navigate('/');
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                      >
+                        <AppIcon name="external-link" size={14} className="text-slate-400" />
+                        Go to Public Portal
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          clearManagerSession();
+                          navigate('/manager/login');
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2"
+                      >
+                        <AppIcon name="log-out" size={14} className="text-rose-500" />
+                        Sign Out / Lock Terminal
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       </div>
     </header>
